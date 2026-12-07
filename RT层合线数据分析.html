@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="2026 年 9–11 月 RT 层合线竞赛的整体、七厂及稽核问题分析">
+<title>RT 层合线质量改善专项</title>
+<style>
+
+:root{
+ color-scheme:light;
+ --paper:#F2EFE9;--ink:#111111;--red:#E6331A;
+ --hair:color-mix(in srgb,var(--ink) 25%,transparent);
+ --wash:color-mix(in srgb,var(--ink) 6%,var(--paper));
+ --alert:color-mix(in srgb,var(--red) 12%,var(--paper));
+ --sans:"Arial","Microsoft YaHei UI","PingFang SC",sans-serif;
+ --mono:"Consolas","Cascadia Mono","SFMono-Regular","Microsoft YaHei UI",monospace;
+ font:16px/1.55 var(--sans);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main,header .shell,footer{width:min(1260px,calc(100% - 96px));margin-inline:auto}
+header{border-bottom:1px solid var(--ink)}
+header .shell{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:11px;align-items:center;font-weight:750}
+.brand-mark{width:13px;height:13px;background:var(--red)}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font:700 .88rem var(--mono)}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:.35em}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.6rem,6.1vw,5.6rem);letter-spacing:-.075em;line-height:1.06;font-weight:850}
+h2{font-size:clamp(1.7rem,3.3vw,3rem);line-height:1.15;letter-spacing:-.045em}
+h3{font-size:1.13rem;line-height:1.4}
+small,.viz-note{font-size:.84rem;line-height:1.5}
+section{margin-block:78px;scroll-margin-top:24px}
+#overall{margin-top:54px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:24px}
+.section-head p{margin-top:8px}
+.period,.trend-values span,.month-row span,.issue-stat,.score-table,.audit-table,.factory span,.factory small,.p-cell,.p-zones b,.change,.tabular{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.period{white-space:nowrap;font-size:.89rem}
+.hero{display:grid;grid-template-columns:22fr 70fr 8fr;border:1px solid var(--ink);min-height:235px}
+.lead{background:var(--ink);color:var(--paper);display:grid;align-content:center;gap:5px;padding:21px 16px;min-width:0}
+.lead .metric{display:block;font:750 clamp(2.45rem,4.1vw,4.9rem)/1 var(--mono);letter-spacing:-.085em;white-space:nowrap}
+.lead p,.lead span{font-size:.87rem}
+.lead .divider{margin-top:10px;border-top:1px solid var(--paper);padding-top:8px}
+.hero-accent{background:var(--red);color:var(--ink);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;font:750 .76rem var(--mono);gap:6px}
+.hero-accent strong{font-size:1.26rem}
+.trend{padding:18px 22px 15px;min-width:0}
+canvas{width:100%;height:124px;display:block}
+.trend-values,.month-row,.d-charts,.p-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trend-values{text-align:center;margin-left:32px}
+.trend-values>div,.month-row>div{display:grid;min-width:0}
+.trend-values strong,.month-row strong{font:750 1.45rem/1.25 var(--mono);letter-spacing:-.06em}
+.trend-values .last strong{border-bottom:3px solid var(--red);justify-self:center}
+.viz-note{margin-top:8px;max-width:85ch}
+.overall-notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.overall-notes p{border-top:1px solid var(--ink);padding-top:10px;font-size:.94rem}
+#factories,#distribution,#issues,#results{border-top:2px solid var(--ink);padding-top:22px}
+.factory-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--ink);border-right:0}
+.factory{display:grid;text-align:left;color:var(--ink);font:inherit;line-height:1.35;min-height:44px;border:0;border-right:1px solid var(--ink);background:var(--paper);padding:9px;cursor:pointer}
+.factory span{font-weight:750;font-size:1.16rem}
+.factory[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:inset 0 -4px var(--red)}
+.factory:hover:not([aria-pressed=true]){background:var(--wash)}
+.factory-detail,.dist-block{border:1px solid var(--ink)}
+.factory-detail{border-top:0}
+.factory-heading{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:20px}
+.factory-heading h3{font-size:1.42rem;margin-bottom:4px}
+.factory-heading p{max-width:49ch}
+.month-row>div{padding-left:10px;border-left:1px solid var(--hair)}
+.change{display:block;margin-top:7px}
+.line-panel{padding:16px 20px;border-top:1px solid var(--hair)}
+.dist-block>.line-panel:first-child{border-top:0}
+.line-panel h3{margin-bottom:6px}
+.line{border-top:1px solid var(--hair)}
+summary{cursor:pointer}
+.line summary{display:grid;grid-template-columns:1fr .7fr 1fr auto;gap:10px;align-items:center;min-height:44px;list-style:none}
+.line summary span:last-of-type{text-align:right}
+.line summary::after{content:"+";font:700 1rem var(--mono)}
+.line[open] summary::after{content:"−"}
+.channel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.channel-grid>div,.d-chart,.p-cell,.p-zones>div{display:grid;min-width:0;padding:8px;background:var(--wash)}
+.dist-controls,.position-head{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.position-head{justify-content:space-between}
+.dist-controls label,.position-head label{display:grid;gap:3px;font-size:.88rem;font-weight:700}
+.dist-controls .check-fit{display:flex;align-items:center;min-height:44px}
+select,input{accent-color:var(--red)}
+select{min-height:44px;padding:5px 24px 5px 9px;font:inherit;color:var(--ink);border:1px solid var(--ink);background:var(--paper)}
+.d-chart canvas{height:140px}
+.p-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.p-cell small{font-size:.72rem;white-space:nowrap}
+.p-cell.hot,.award-callout{background:var(--alert);box-shadow:inset 3px 0 var(--red)}
+.p-cell.empty{background:transparent;outline:1px solid var(--hair);outline-offset:-1px}
+.zone-title{margin-top:17px}
+.finding{margin-top:14px;border-left:4px solid var(--red);padding:6px 14px}
+.finding p{margin-top:6px}
+.issue{display:grid;grid-template-columns:minmax(160px,.75fr) minmax(0,2.25fr);gap:24px;padding:17px 0;border-bottom:1px solid var(--hair)}
+.issue-stat{font-size:1.85rem;font-weight:750;border-bottom:4px solid var(--red);width:max-content;line-height:1.2;margin-block:4px}
+.issue p{font-size:.94rem;margin-top:5px}
+.audit-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.89rem}
+.audit-table th,.audit-table td{text-align:left;padding:8px;border-bottom:1px solid var(--hair);vertical-align:top}
+.audit-table thead{background:var(--ink);color:var(--paper)}
+.audit-table small{display:block;font-size:.73rem}
+.details,.method{margin-top:12px}
+.method summary{display:flex;align-items:center;min-height:44px;font-weight:750}
+.method summary::before{content:"+ ";font-family:var(--mono);margin-right:8px}
+.method[open] summary::before{content:"− "}
+.score-scroll{max-width:100%;overflow-x:auto;margin-block:10px}
+.score-table{min-width:675px}
+.score-table th,.score-table td{white-space:nowrap}
+.score-table tbody tr:nth-child(even){background:var(--wash)}
+.month-switch{display:flex;gap:5px;margin-bottom:12px}
+.month-switch button{min-width:72px;min-height:44px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 1rem var(--mono);cursor:pointer}
+.month-switch button[aria-pressed=true]{color:var(--paper);background:var(--ink);box-shadow:inset 0 -4px var(--red)}
+[data-score-panel][hidden]{display:none}
+.award-callout{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;margin-top:12px}
+footer{margin-bottom:28px;border-top:1px solid var(--ink);padding-top:12px;font:.85rem var(--mono)}
+@media(max-width:900px){
+ main,header .shell,footer{width:calc(100% - 48px)}
+ nav{gap:12px}
+ .factory-tabs{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:1px;background:var(--ink)}
+ .factory small{font-size:.75rem}
+}
+@media(max-width:690px){
+ main,header .shell,footer{width:calc(100% - 32px)}
+ header .shell{align-items:start;flex-direction:column;padding-top:8px;gap:0}
+ nav a{font-size:.78rem}
+ section{margin-block:48px}
+ #overall{margin-top:30px}
+ .section-head{align-items:start;flex-direction:column;gap:6px;margin-bottom:15px}
+ .hero{grid-template-columns:1fr auto}
+ .lead{grid-column:1;grid-row:1}
+ .lead .metric{font-size:3.6rem}
+ .trend{grid-column:1/-1;grid-row:2;padding:12px}
+ .hero-accent{writing-mode:horizontal-tb;grid-row:1;grid-column:2;flex-direction:column;gap:0;padding:0 10px}
+ .trend-values strong,.month-row strong{font-size:1.13rem}
+ .trend-values small,.month-row small{font-size:.7rem}
+ .overall-notes,.factory-heading,.issue,.d-charts{grid-template-columns:1fr;gap:10px}
+ .factory-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .factory-heading,.line-panel{padding:12px}
+ .p-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .p-cell{padding:5px}
+ .p-cell small{font-size:.67rem}
+ .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .audit-table:not(.score-table) th,.audit-table:not(.score-table) td{padding:4px;overflow-wrap:anywhere}
+ .audit-table:not(.score-table){font-size:.77rem}
+}
+@media print{header{display:none} main,footer{width:100%} section{break-inside:avoid} body{print-color-adjust:exact}}
+
+
+/* 专项汇报 */
+:root{
+ --paper:#F5F7F5;--white:#FFFFFF;--ink:#111111;--muted:#4D5C56;
+ --teal:#176B5C;--line:#D8E2DE;--light:#E9F2EF;--red:#B04B2B;
+ --hair:var(--line);--wash:#F4F7F5;--alert:#FAEEE7;
+ --sans:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+ --mono:"Segoe UI","Microsoft YaHei UI",sans-serif;
+}
+main,header .shell,footer{width:min(1160px,calc(100% - 64px))}
+header{background:var(--white);border-bottom:1px solid var(--line)}
+header .shell{min-height:62px}
+.brand-mark{width:9px;height:22px;border-radius:3px;background:var(--teal)}
+nav a{font:650 .9rem var(--sans);color:var(--muted)}
+nav a:hover{color:var(--teal);text-decoration-color:var(--teal)}
+:focus-visible{outline-color:var(--teal)}
+#overall{margin-top:37px}
+section{margin-block:54px}
+h1{font-size:clamp(2.05rem,4.9vw,3.45rem);font-weight:800;letter-spacing:-.045em}
+h2{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.025em}
+.section-head{margin-bottom:16px}
+.section-head p,.period,.viz-note,small{color:var(--muted)}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);min-height:0;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lead{padding:25px;background:var(--light);color:var(--ink)}
+.lead .metric{font:760 clamp(3.15rem,6vw,5.35rem)/1.08 var(--mono);letter-spacing:-.055em;color:var(--teal)}
+.lead .divider{border-color:var(--line)}
+.gain-inline{color:var(--teal);font-weight:700}
+.trend{padding:18px 22px}
+.trend-values .last strong{border:0;color:var(--teal)}
+.overall-notes{gap:12px;margin-top:14px}
+.overall-notes p{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+#factories,#distribution,#issues,#results{border-top:1px solid var(--line);padding-top:20px}
+.factory-tabs{background:transparent;border:0;gap:7px;margin-bottom:9px}
+.factory,.factory[aria-pressed=true]{border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px;background:var(--white);box-shadow:none}
+.factory[aria-pressed=true]{border-color:var(--teal);background:var(--light)}
+.factory-meter{height:5px;margin-block:6px 2px;background:var(--light);border-radius:5px}
+.factory-meter::before{content:"";display:block;height:100%;width:var(--bar);background:var(--teal);border-radius:inherit}
+.factory-detail,.dist-block{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.factory-heading,.line-panel{padding:17px 20px}
+.channel-grid>div,.d-chart,.p-cell,.p-zones>div,select{border-radius:6px}
+select{border-color:var(--line);background:var(--white)}
+select,input{accent-color:var(--teal)}
+.finding{border-left:3px solid var(--teal)}
+.issue-stat{border:0;color:var(--teal)}
+.issue{border-color:var(--line)}
+.audit-table thead{background:var(--light);color:var(--ink)}
+.audit-table td,.audit-table th{border-color:var(--line)}
+.score-table tbody tr:nth-child(even){background:var(--wash)}
+.month-switch button{border:1px solid var(--line);border-radius:7px;background:var(--white);font-weight:700}
+.month-switch button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);box-shadow:none;color:var(--white)}
+.award-callout{border-radius:6px;background:var(--light);box-shadow:inset 3px 0 var(--teal)}
+footer{border-color:var(--line);color:var(--muted)}
+@media(max-width:690px){
+ main,header .shell,footer{width:calc(100% - 32px)}
+ section{margin-block:42px}
+ #overall{margin-top:25px}
+ .hero{grid-template-columns:1fr}
+ .lead,.trend{grid-column:1}
+ .lead,.trend,.factory-heading,.line-panel{padding:13px}
+}
+
+
+.profile-block{margin-bottom:13px}
+.profile-scroll{overflow-x:auto;margin-top:9px}
+.profile-table,.position-heat{border-collapse:separate;border-spacing:4px;width:100%;font-variant-numeric:tabular-nums}
+.profile-table{min-width:400px}
+.profile-table th,.profile-table td{text-align:center;padding:8px;color:var(--ink)}
+.profile-table thead th{background:var(--light);font-size:.9rem}
+.profile-table th:first-child{min-width:73px}
+.profile-table td b,.profile-table td small{display:block}
+.profile-table td small{color:inherit;font-size:.74rem}
+.profile-table button{color:var(--ink);font:700 .9rem var(--sans);background:var(--paper);border:1px solid var(--line);min-height:44px;min-width:63px;border-radius:6px;cursor:pointer}
+.profile-table button:hover,.profile-table button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--light)}
+.profile-caption{margin:8px 0;padding:8px 11px;background:var(--light);border-left:3px solid var(--teal);font-size:.92rem}
+.position-heat{min-width:1140px;border-spacing:2px;margin-bottom:7px}
+.position-heat th{font-size:.73rem;white-space:nowrap}
+.position-heat th[scope=row]{min-width:40px;text-align:left}
+.position-heat td{padding:0}
+.position-heat button{display:block;border:1px solid transparent;width:100%;height:34px;cursor:pointer;font:600 .69rem var(--mono);color:inherit;background:none}
+.position-heat button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.heat-scale{display:flex;gap:4px;flex-wrap:wrap;font-size:.75rem}
+.heat-scale span{padding:2px 6px;border-radius:3px}
+.heat-0{background:#f2f5f3;color:#303a37}
+.heat-1{background:#e6f0eb;color:#183b31}
+.heat-2{background:#cce3da;color:#183b31}
+.heat-3{background:#82b7a7;color:#142d26}
+.heat-4,.profile-table td.heat-4{background:#176b5c;color:#fff}
+.heat-empty{background:#f8f8f7;color:#5b635f}
+
+
+header .brand{font:800 clamp(1.3rem,2.45vw,2rem)/1.3 var(--sans);letter-spacing:-.025em}
+header .shell{min-height:72px}
+#overall{margin-top:22px}
+.overall-period{margin-bottom:14px;color:var(--muted);font-size:1rem}
+.trend-values{margin-left:0;gap:0}
+.trend-values span{font-weight:700;color:var(--ink);font-size:.97rem}
+@media(max-width:690px){
+ header .shell{min-height:0}
+ #overall{margin-top:16px}
+ .overall-period{font-size:.9rem}
+}
+
+.overview-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.overview-chart{padding:17px 20px;background:var(--white);border:1px solid var(--line);border-radius:12px;min-width:0}
+.month-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.month-bar{text-align:center;min-width:0}
+.month-bar-track{height:118px;position:relative;border-bottom:1px solid var(--line)}
+.month-bar-fill{position:absolute;bottom:0;left:30%;width:40%;height:var(--height);background:var(--bar-color);border-radius:5px 5px 0 0}
+.month-bar-value{position:absolute;bottom:calc(var(--height) + 4px);left:0;right:0;font:700 .98rem var(--mono);color:var(--ink);white-space:nowrap}
+.month-bar-label{display:block;font-weight:650;margin-top:5px;font-size:.9rem}
+.trend-values small{overflow-wrap:anywhere}
+@media(max-width:690px){.overview-charts{grid-template-columns:1fr}.overview-chart{padding:13px}}
+
+.overview-baseline{max-width:none;margin:12px 0 0;overflow-wrap:anywhere}
+
+#factory-months{display:block}
+.station-trend{min-width:0}
+.station-plot{width:100%;height:94px;display:block}
+.station-mini .station-plot{height:72px}
+.station-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.station-months b,.station-months small{display:block}
+.station-months b{font-size:.88rem}
+.station-months small{font-size:.79rem;overflow-wrap:anywhere}
+.station-channels{border-top:1px solid var(--line);padding:2px 0 10px}
+.station-channel{display:grid;grid-template-columns:minmax(75px,.38fr) minmax(0,1fr);gap:16px;align-items:center;padding:8px 0;max-width:850px}
+.station-channel + .station-channel{border-top:1px solid var(--line)}
+.station-channel h4{margin:0;font-size:.95rem}
+.station-mini .station-months small{font-size:.73rem}
+@media(max-width:690px){
+ .station-channel{grid-template-columns:minmax(0,1fr);gap:2px}
+ .station-channel h4{font-size:.9rem}
+ .station-plot{height:86px}
+ .station-mini .station-plot{height:62px}
+}
+
+
+.station-channel{max-width:none;align-items:start;padding:13px 0}
+.station-channel h4{margin:5px 0 0}
+.failure-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.failure-month{min-width:0;background:var(--wash);border-radius:6px;padding:7px 9px}
+.failure-month b{display:block;font-size:.88rem}
+.failure-month b span{float:right;color:#8A3C2C;font-variant-numeric:tabular-nums}
+.failure-month small{display:block;font-size:.78rem;overflow-wrap:anywhere}
+.failure-meter{height:5px;background:var(--line);border-radius:4px;margin:5px 0 4px}
+.failure-meter span{height:100%;display:block;background:#B04B2B;border-radius:inherit}
+.failure-locations{margin-top:6px;font-size:.82rem;color:var(--muted)}
+@media(max-width:690px){
+ .failure-months{gap:4px}
+ .failure-month{padding:5px}
+ .failure-month b span{float:none;display:block}
+}
+
+.station-bars{margin-top:0}
+.station-bars .month-bar-track{height:98px}
+.station-bars small{font-size:.76rem;overflow-wrap:anywhere}
+.failure-plot{height:71px}
+@media(max-width:690px){.failure-plot{height:63px}}
+.failure-chart-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(102px,auto);gap:10px;align-items:center}
+.failure-direction{display:grid;justify-items:center;gap:1px;padding:4px 2px;color:var(--muted);text-align:center}
+.failure-direction span,.failure-direction b{font-size:.73rem;white-space:nowrap}
+.failure-direction strong{font:800 1.85rem/1 var(--mono)}
+.failure-direction.up{color:#A62B24}
+.failure-direction.down{color:var(--teal)}
+@media(max-width:480px){.failure-chart-layout{grid-template-columns:1fr;gap:3px}.failure-direction{display:flex;justify-content:flex-end;gap:6px;align-items:center}}
+.factory-heading h3,.line-panel .factory-line-title,#distribution h3{font-size:1.42rem}
+.profile-caption{white-space:pre-line}
+#factories .station-line > summary > b,
+#factories .station-channel > h4{
+  font-size:1.12rem;
+  padding-inline-start:clamp(16px,3.3vw,44px);
+}
+@media(max-width:690px){
+  #factories .station-line > summary > b,
+  #factories .station-channel > h4{padding-inline-start:9px}
+}
+.d-value-legend{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 8px;font-size:.76rem;color:var(--muted)}
+.d-value-legend span{padding:2px 7px;border-radius:4px}
+#distribution .d-mean-cell{color:#172722}
+#distribution .d-mean-1{background:#eff7f3}
+#distribution .d-mean-2{background:#d0e8df}
+#distribution .d-mean-3{background:#9bcbbb}
+#distribution .d-mean-4{background:#609f8d}
+#distribution .d-mean-5{background:#245f50;color:#fff}
+#distribution .d-mean-over{background:#A8322C;color:#fff}
+#distribution .d-mean-cell small{color:inherit}
+.d-value-empty{background:var(--wash)}
+.factory-review{margin:0 0 20px}
+.review-table{min-width:980px;margin-top:0;font-family:var(--sans)}
+.review-table th,.review-table td{padding:9px 8px}
+.review-table thead .review-divider,
+.review-table tbody tr > :is(:nth-child(2), :nth-child(4), :nth-child(7), :nth-child(10)){
+  border-inline-start:2px solid #9DB1AA;
+  padding-inline-start:11px;
+}
+.review-table th:not(:last-child),.review-table td:not(:last-child){white-space:nowrap}
+.review-table td:last-child,.review-table .review-head-groups > th:last-child{width:34%}
+.review-head-groups th[colspan]{text-align:center}
+.review-head-groups th[rowspan]{vertical-align:middle}
+.review-head-periods th{background:#F1F6F3;text-align:center;font-size:.84rem}
+.review-trend{font-weight:700}
+.review-trend.up{color:#A62B24}
+.review-trend.down{color:var(--teal)}
+.review-table tbody tr:nth-child(even){background:var(--wash)}
+
+#overall .overview-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.overview-kpi{display:grid;align-content:start;gap:5px;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--light)}
+.overview-kpi h3{font-size:.95rem}
+.overview-kpi p{color:var(--muted);font-size:.82rem}
+.kpi-value-line{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.kpi-value{font:750 clamp(1.9rem,4.2vw,3.25rem)/1.12 var(--mono);letter-spacing:-.035em;color:var(--teal)}
+.kpi-value-line span{font-size:.86rem;font-weight:700;color:var(--teal)}
+#overall .overview-charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#overall .overview-chart{grid-area:auto;padding:14px}
+#overall .overview-chart h3{font-size:1.03rem}
+#overall .overview-chart .month-bar-track{height:108px}
+#overall .overview-chart #plot{height:121px}
+#overall .trend-values small{font-size:.72rem}
+@media(max-width:760px){#overall .overview-charts{grid-template-columns:1fr}}
+@media(max-width:540px){#overall .overview-kpis{grid-template-columns:1fr;gap:7px}.overview-kpi{padding:11px 13px}}
+
+.overview-awards{margin-top:14px;padding:14px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.overview-awards-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.overview-awards-head a{color:var(--teal);font-size:.85rem;display:inline-flex;align-items:center;min-height:44px}
+.overview-awards-scroll{overflow-x:auto}
+.overview-awards-table{min-width:495px;margin-top:5px;table-layout:fixed;font-family:var(--sans)}
+.overview-awards-table th:first-child{width:18%;white-space:nowrap}
+.overview-awards-table td b,.overview-awards-table td span{display:block}
+.overview-awards-table td span{color:var(--teal);font-size:.84rem}
+.overview-awards-table td:last-child{background:var(--light)}
+.overview-awards .viz-note{max-width:none}
+
+#overall .overview-kpis,#overall .overview-charts{grid-template-columns:minmax(0,1.26fr) repeat(2,minmax(0,1fr))}
+.overview-kpi{background:var(--white);padding:14px 16px}
+.overview-kpi:first-child{background:var(--light)}
+.overview-kpi:not(:first-child) .kpi-value{color:var(--ink)}
+.overview-kpi h3{min-height:1.35em}
+#overall .overview-chart{padding:14px 13px 15px}
+#overall .overview-chart h3{margin:0;font-size:1rem;line-height:1.4}
+#overall .overview-chart .month-bars{margin-top:11px;gap:6px}
+#overall .overview-chart .month-bar-track{height:112px}
+#overall .overview-chart #plot{height:123px}
+#overall .trend-values{margin:5px 0 0;gap:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#overall .trend-values span,#overall .overview-chart .month-bar-label{font-size:.88rem;font-weight:700;line-height:1.55}
+#overall .trend-values small{display:block;font-size:.63rem;line-height:1.35;color:var(--muted);white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(min-width:761px) and (max-width:850px){#overall .trend-values small{font-size:.57rem}}
+@media(max-width:760px){
+ #overall .overview-charts{grid-template-columns:minmax(0,1fr)}
+ #overall .overview-chart{padding:13px}
+}
+@media(max-width:540px){#overall .overview-kpis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:340px){#overall .trend-values small{white-space:normal}}
+
+.meeting-brief{margin:13px 0 0;padding:6px 14px;border-left:3px solid var(--teal)}
+.meeting-brief[hidden]{display:none}
+.meeting-brief h3{margin:0 0 6px}
+.meeting-brief p{margin-top:6px;font-size:.91rem}
+.meeting-brief p:empty{display:none}
+
+</style>
+</head>
+<body>
+<header><div class="shell"><h1 class="brand" id="title"><span class="brand-mark" aria-hidden="true"></span>RT层合线质量改善专项</h1><nav aria-label="报告导航"><a href="#overall">整体</a><a href="#factories">各工厂</a><a href="#distribution">D 值分布</a><a href="#issues">问题点</a><a href="#results">竞赛成绩</a></nav></div></header>
+<main>
+<section id="overall" aria-labelledby="title">
+  <p class="overall-period">2026年9–11月竞赛情况 · 7 家工厂 · 14 条参赛线</p>
+  <div class="overview-kpis" aria-label="核心数据">
+    <article class="overview-kpi">
+      <h3>11 月 D≤5 mm 达成率</h3>
+      <strong id="headline" class="kpi-value"></strong>
+    </article>
+    <article class="overview-kpi">
+      <h3>11 月较 9 月达成率提升</h3>
+      <div class="kpi-value-line"><strong id="nov-gain" class="kpi-value"></strong><span>个百分点</span></div>
+      <p id="nov-rate-range"></p>
+    </article>
+    <article class="overview-kpi">
+      <h3>11 月较 9 月平均 D 降幅</h3>
+      <div class="kpi-value-line"><strong id="nov-d-drop" class="kpi-value"></strong><span>mm</span></div>
+      <p id="nov-d-range"></p>
+    </article>
+  </div>
+  <div class="overview-charts">
+  <article class="overview-chart trend"><h3>整体达成率逐月上升</h3><canvas id="plot" role="img"></canvas><div id="trend-values" class="trend-values" aria-label="各月达标点数和实测点数"></div></article>
+  <article class="overview-chart">
+    <h3>各月 D＞10 mm 的点数</h3>
+    <div id="severe-chart" class="month-bars"></div>
+  </article>
+  <article class="overview-chart">
+    <h3>各月平均 D 值</h3>
+    <div id="mean-chart" class="month-bars"></div>
+  </article>
+</div>
+<p class="viz-note overview-baseline">8/24–28 试行参考：达标500/共745点（67.11%），平均 D 为 4.157 mm。9–11 月正式竞赛按月统计。</p>
+<details class="method"><summary>查看整体达成率的工厂和 CTBU 点数</summary>
+  <p>整体、工厂、产线、通道和横幅点位按双方实测点合并统计。已被替换的工厂点剔除，CTBU 代测点只计一次。</p>
+  <div class="score-scroll"><table class="audit-table"><thead><tr><th scope="col">月份</th><th scope="col">工厂品保保留点数</th><th scope="col">CTBU 实测点数</th><th scope="col">合并达成率</th></tr></thead>
+  <tbody><tr><th scope="row">9 月</th><td>11,132 点</td><td>926 点</td><td>88.33%（达标10,651/共12,058点）</td></tr>
+  <tr><th scope="row">10 月</th><td>12,897 点</td><td>1,028 点</td><td>94.18%（达标13,114/共13,925点）</td></tr>
+  <tr><th scope="row">11 月</th><td>14,761 点</td><td>839 点</td><td>95.72%（达标14,932/共15,600点）</td></tr></tbody></table></div>
+</details>
+  <div class="overview-awards" aria-labelledby="overview-awards-title">
+    <div class="overview-awards-head"><h3 id="overview-awards-title">三个月竞赛结果</h3><a href="#results">查看完整排名</a></div>
+    <div class="overview-awards-scroll" tabindex="0" aria-label="9 至 11 月竞赛结果汇总表">
+      <table class="audit-table overview-awards-table">
+        <thead><tr><th scope="col">奖项</th><th scope="col">9 月</th><th scope="col">10 月</th><th scope="col">11 月</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">标杆产线</th><td><b>如东 RD4-RT02</b><span>97.32%</span></td><td><b>如东 RD4-RT02</b><span>98.57%</span></td><td><b>如东 RD3-RT01</b><span>98.47%</span></td></tr>
+          <tr><th scope="row">优秀产线</th><td><b>如东 RD3-RT02</b><span>91.13%</span></td><td><b>如东 RD3-RT02</b><span>97.75%</span></td><td><b>如东 RD3-RT02</b><span>98.46%</span></td></tr>
+          <tr><th scope="row">最佳改善奖</th><td><b>如东 RD3-RT02</b><span>+36.10 个百分点</span></td><td><b>新民 RT10</b><span>+4.96 个百分点</span></td><td><b>孝感 RT13</b><span>+6.18 个百分点</span></td></tr>
+          <tr><th scope="row">最佳总经理</th><td><b>遂宁</b><span>90.97%</span></td><td><b>如东</b><span>96.64%</span></td><td><b>海南</b><span>98.07%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="viz-note">标杆与优秀产线采用综合得分，最佳改善采用达成率提升幅度，最佳总经理采用工厂达成率。11 月孝感 RT13 期末外观合格率为 100%。</p>
+  </div>
+
+</section>
+<section id="factories" aria-labelledby="factories-title">
+  <div class="section-head"><div><h2 id="factories-title">各厂达成率与通道超标分析</h2><p>按 11 月较 9 月的提升幅度排序。选择工厂查看三个月趋势，展开线别查看各通道的超标点数、超标率及 11 月超标位置。</p></div></div>
+  <div id="factory-tabs" class="factory-tabs" role="group" aria-label="选择工厂"></div>
+  <div class="factory-detail" id="factory-detail">
+    <div class="factory-heading">
+      <div aria-live="polite"><h3 id="factory-name"></h3><p id="factory-note"></p></div>
+      <div><div id="factory-months" class="month-row"></div><small id="factory-change" class="change"></small></div>
+    </div>
+    <div class="line-panel"><h3 class="factory-line-title">线别与通道超标分析 <small>按线别 11 月超标点数排序，折线表示超标率</small></h3><div id="line-items"></div></div>
+  </div>
+</section>
+
+<section id="distribution" aria-labelledby="distribution-title">
+  <div class="section-head"><div><h2 id="distribution-title">D 值分布与横幅点位</h2><p>对比三个月的离散程度和高值尾部，再查看 D 值集中偏高的点位。</p></div></div>
+  
+  <div class="dist-block profile-block">
+    <div class="line-panel">
+      <div class="position-head">
+        <div><h3>七厂横幅问题对照</h3><p class="viz-note">比较前五粒、中段和最后五粒的超标率。点击工厂查看三个月的点位变化。</p></div>
+        <label>对照月份<select id="cross-month"><option value="9">9 月</option><option value="10">10 月</option><option value="11" selected>11 月</option></select></label>
+      </div>
+      <div class="profile-scroll" tabindex="0" aria-label="七厂头中尾对照表">
+        <table class="profile-table"><thead><tr><th scope="col">工厂</th><th scope="col">前五粒</th><th scope="col">中段</th><th scope="col">最后五粒</th></tr></thead><tbody id="cross-rows"></tbody></table>
+      </div>
+      <p id="cross-summary" class="profile-caption" aria-live="polite"></p>
+    </div>
+  </div>
+<div class="dist-controls">
+    <label>工厂<select id="d-factory"></select></label>
+    <label>线别<select id="d-line"></select></label>
+    <label class="check-fit"><input type="checkbox" id="d-fit">显示正态参考曲线</label>
+  </div>
+  
+  <div class="dist-block profile-block">
+    <div class="line-panel">
+      <h3 id="profile-title">三个月横幅点位对照</h3>
+      <p id="profile-note" class="profile-caption" aria-live="polite"></p>
+      <div class="profile-scroll" tabindex="0" aria-label="三个月头中尾对照表">
+        <table class="profile-table"><thead><tr><th scope="col">月份</th><th scope="col">前五粒</th><th scope="col">中段</th><th scope="col">最后五粒</th></tr></thead><tbody id="profile-zones"></tbody></table>
+      </div>
+      <h3 class="zone-title">固定点位超标率 <small>点击任一格可查看实测点数、超标点数和平均 D</small></h3>
+      <div class="profile-scroll" tabindex="0" aria-label="三个月固定点位热力图">
+        <table class="position-heat"><thead id="heat-head"></thead><tbody id="heat-body"></tbody></table>
+      </div>
+      <p class="heat-scale"><span class="heat-0">0%</span><span class="heat-1">＞0% 至 5%</span><span class="heat-2">＞5% 至 10%</span><span class="heat-3">＞10% 至 20%</span><span class="heat-4">＞20%</span><span class="heat-empty">无实测</span></p>
+      <p id="heat-detail" class="viz-note heat-detail" aria-live="polite"></p>
+      <aside class="finding meeting-brief" id="meeting-brief" aria-labelledby="meeting-brief-title" aria-live="polite" hidden>
+        <h3 id="meeting-brief-title"></h3>
+        <p><strong id="meeting-brief-finding"></strong></p>
+        <p id="meeting-brief-evidence"></p>
+      </aside>
+    </div>
+  </div>
+<div class="dist-block">
+    <div class="line-panel"><h3>月度实测分布 <small>三个月共用比例刻度，每格 1 mm</small></h3>
+      <div id="d-charts" class="d-charts"></div>
+      <p class="viz-note">D 值为非负且以离散记录为主。正态参考按各组均值和标准差绘制，只用于对比分布形状。P95 是第 95 百分位，表示约 95% 的实测 D 值不超过该数值。整体 P95 从 9 月 7 mm 降到 11 月 5 mm，说明偏大的 D 值也降下来了。</p>
+    </div>
+    <div class="line-panel">
+      <div class="position-head"><div><h3>横幅固定点位</h3><p class="viz-note">保留原表 1#–36# 的列位置。每格显示该点位的平均 D、D＞5 mm 点数及实测点数。</p></div><label>月份<select id="p-month"><option value="9">9月</option><option value="10">10月</option><option value="11" selected>11月</option></select></label></div>
+      <p class="d-value-legend" aria-label="平均 D 配色说明"><span>平均 D（mm）</span><span class="d-mean-cell d-mean-1">≤2.50</span><span class="d-mean-cell d-mean-2">＞2.50 至 3.00</span><span class="d-mean-cell d-mean-3">＞3.00 至 3.50</span><span class="d-mean-cell d-mean-4">＞3.50 至 4.00</span><span class="d-mean-cell d-mean-5">＞4.00 至 5.00</span><span class="d-mean-cell d-mean-over">＞5.00</span><span class="d-value-empty">无实测</span></p>
+      <div id="p-grid" class="p-grid"></div>
+      <h3 class="zone-title">按每幅实际长度对齐</h3>
+      <div id="p-zones" class="p-zones"></div>
+      <p class="viz-note" id="p-summary"></p>
+    </div>
+  </div>
+  
+</section>
+<section id="issues" aria-labelledby="issues-title">
+  <div class="section-head"><div><h2 id="issues-title">问题点在哪里</h2></div></div>
+  <div class="dist-block factory-review">
+    <div class="line-panel">
+      <h3>七厂综合评价与后续安排</h3>
+      <p class="viz-note">结合 11 月达成率、平均 D、P95 与超标点分布安排分享和改善。平均 D 与 P95 的变化均为 11 月较 9 月，按 mm 表示。</p>
+      <div class="profile-scroll" tabindex="0" aria-label="七厂综合评价表">
+        <table class="audit-table review-table">
+          <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="3"></colgroup><colgroup span="3"></colgroup><colgroup span="1"></colgroup>
+          <thead>
+            <tr class="review-head-groups">
+              <th scope="col" rowspan="2">工厂</th>
+              <th scope="colgroup" colspan="2" class="review-divider">达成率</th>
+              <th scope="colgroup" colspan="3" class="review-divider">平均 D</th>
+              <th scope="colgroup" colspan="3" class="review-divider">P95</th>
+              <th scope="col" rowspan="2" class="review-divider">综合评价与安排</th>
+            </tr>
+            <tr class="review-head-periods">
+              <th scope="col" class="review-divider">11 月</th><th scope="col">较 9 月提升<br>百分点</th>
+              <th scope="col" class="review-divider">11 月</th><th scope="col">9 月</th><th scope="col">变化趋势</th>
+              <th scope="col" class="review-divider">11 月</th><th scope="col">9 月</th><th scope="col">变化趋势</th>
+            </tr>
+          </thead>
+          <tbody><tr><th scope="row">海南</th><td>98.07%</td><td>+8.40</td><td>2.48 mm</td><td>2.92 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.44 mm</td><td>5 mm</td><td>7 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2 mm</td><td><strong>分享现场管控。</strong>达成率七厂最高，平均 D 最低。RT08 尾部超标率从 14.71% 降至 2.17%。</td></tr><tr><th scope="row">如东</th><td>97.68%</td><td>+7.81</td><td>2.77 mm</td><td>2.95 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.17 mm</td><td>5 mm</td><td>7.2 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2.2 mm</td><td><strong>分享标杆产线。</strong>RD3-RT01、RD3-RT02 位列 11 月综合排名前两位。平均 D 较 10 月略升，继续跟进 RD4-RT03 中段超标。</td></tr><tr><th scope="row">遂宁</th><td>97.14%</td><td>+6.30</td><td>2.84 mm</td><td>2.77 mm</td><td class="review-trend up"><span aria-hidden="true">↑</span> 上升 0.07 mm</td><td>5 mm</td><td>7 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2 mm</td><td><strong>复盘单幅异常。</strong>重点复盘 11 月 16 日 RT01 通道 3 的异常横幅，结合 CTBU 不同时段的抽查结果核对波动。</td></tr><tr><th scope="row">孝感</th><td>96.68%</td><td>+11.34</td><td>2.57 mm</td><td>3.10 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.54 mm</td><td>5 mm</td><td>7 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2 mm</td><td><strong>分享改善过程。</strong>达成率提升七厂最大，平均 D 从 3.10 降至 2.57 mm，P95 从 7 降至 5 mm。以 RT13 分享做法，继续改善 RT14 两端。</td></tr><tr><th scope="row">金钰</th><td>96.03%</td><td>+5.84</td><td>3.21 mm</td><td>3.32 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.11 mm</td><td>5 mm</td><td>7 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2 mm</td><td><strong>按线别降低偏移量。</strong>平均 D 为七厂最高，11 月超标 169 点，数量最多。RT04 重点查尾部，RT05 分通道复核超标分布。</td></tr><tr><th scope="row">南宁</th><td>93.57%</td><td>+8.08</td><td>2.88 mm</td><td>3.18 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.29 mm</td><td>6 mm</td><td>8 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 2 mm</td><td><strong>优先分析下旬回落。</strong>达成率较 10 月下降 1.61 个百分点，P95 从 5 升至 6 mm。重点复盘 RT05 在 11 月 21 日前后的生产与调整。</td></tr><tr><th scope="row">新民</th><td>91.25%</td><td>+4.57</td><td>3.16 mm</td><td>3.42 mm</td><td class="review-trend down"><span aria-hidden="true">↓</span> 下降 0.26 mm</td><td>7 mm</td><td>7 mm</td><td class="review-trend">持平</td><td><strong>优先改善尾部。</strong>平均 D 较 10 月下降，P95 却从 6.05 升至 7 mm。全月 151 个超标点中有 150 个在最后五粒，优先查 RT10 通道 2。</td></tr></tbody>
+        </table>
+      </div>
+      <p class="profile-caption"><strong>分享：</strong>海南讲现场管控，孝感讲改善过程，如东补充标杆产线案例。<strong>改善：</strong>新民查尾部，南宁查下旬回落，金钰分线降低偏移量，遂宁复盘单幅异常。</p>
+    </div>
+  </div>
+  <div class="issue-stack">
+    <article class="issue"><div><h3>未达标点集中</h3><div id="concentration" class="issue-stat"></div><small>11 月 D＞5 mm 的检测点</small></div>
+      <div><p id="concentration-copy"></p><p><strong>金钰</strong>主要集中在 RT05 与 RT04，共 153 点。<strong>新民</strong>主要集中在 RT10 通道 2，共 99 点。<strong>南宁</strong>的 RT05 通道 1 与 4 合计 75 点。</p></div>
+    </article>
+    <article class="issue" id="audit-variation">
+      <div><h3>同线不同时段的质量波动</h3><div class="issue-stat">4 组</div><small>达成率相差至少 15 个百分点</small></div>
+      <div>
+        <p>工厂品保和 CTBU 品保在不同时间取样。即使是同一天、同一条产线、同通道、同 SKU，达成率也可能有较大差异，提示该线在不同生产时段的质量可能有波动。</p>
+        <p><strong>重点案例：遂宁 RT01</strong>。两次都抽到通道 1–3、SKU B20ASJ2。10 月 16 日 CTBU 比工厂低 <strong>19.05 个百分点</strong>，11 月 20 日则高 <strong>25.00 个百分点</strong>。差异方向相反，适合结合取样时间、班次和调机记录复核。</p>
+        <p><small>双方测的是不同时间取得的样品，现有记录还无法区分差异来自生产波动、样品差异还是测量方法。</small></p>
+        <details class="method audit-details">
+          <summary>展开查看 4 组抽查差异及计分口径</summary>
+          <p><small>按同日、同厂、同线、同通道、同 SKU 匹配了 56 个横幅，其中 48 个有双方分别实测的数据。</small></p>
+          <table class="audit-table"><thead><tr><th scope="col">稽核日期与工厂</th><th scope="col">工厂品保</th><th scope="col">CTBU</th><th scope="col">差异<br>百分点</th></tr></thead><tbody id="audit-rows"></tbody></table>
+          <p><strong>竞赛计分：</strong>差异按 CTBU 达成率减工厂达成率计算。绝对差达到 15 个百分点时，用 CTBU 数据替换对应工厂数据。南宁按稽核备注替换 9 月首周，其余三组按对应抽查范围替换。</p>
+          <p><strong>孝感 11 月 17 日为 CTBU 代测：</strong>8 个横幅、200 个点按 CTBU 实测计入正式成绩一次，未纳入上述 48 个分别实测的横幅。</p>
+        </details>
+      </div>
+    </article>
+    </div>
+  <details class="method"><summary>查看计算口径与数据来源</summary><p>达成率＝D≤5 mm 的点数 ÷ 有效实测点数 × 100%。D 为左右层合线到裁切边距离差的绝对值，单位为 mm。仅纳入 2026 年 9 月 1 日至 11 月 30 日的记录，空白点位不计入，D 值按绝对值统计。线别统一前导零写法，南宁 RT05 按同厂对应到方案的 NART05。整体、工厂、线别、通道及横幅点位的分析均纳入工厂与 CTBU 的有效实测点。已替换的工厂点剔除，CTBU 代测点只计一次。现有数据可定位现象集中在哪些线别和通道，工艺根因需结合现场记录验证。</p><p><small>来源：《RT层合线竞赛检测记录表排名》中的各厂数据填写及稽核对比，《2026年RT层合线质量提升技能竞赛方案-v4》。</small></p></details>
+</section>
+<section id="results" aria-labelledby="results-title">
+<div class="section-head"><div><h2 id="results-title">竞赛成绩</h2><p>2026 年 9–11 月月度评比</p></div></div>
+<div class="month-switch" role="group" aria-label="选择成绩月份">
+<button type="button" data-score-month="9" aria-pressed="false">9 月</button>
+<button type="button" data-score-month="10" aria-pressed="false">10 月</button>
+<button type="button" data-score-month="11" aria-pressed="true">11 月</button>
+</div>
+<div class="dist-block" data-score-panel="11" aria-label="11 月竞赛成绩">
+<div class="line-panel"><h3>标杆 / 优秀产线综合排名</h3><p class="viz-note">综合得分＝计分用月度达成率 × 60% ＋ CTBU 抽检达成率 × 40%。同分先比较 CTBU 达成率，再比较月度平均 D。产线当月无 CTBU 抽检明细时，采用同厂当月 CTBU 抽检达成率（达标总点数 ÷ 实测总点数），仍计入 40% 权重。</p>
+<div class="score-scroll" tabindex="0" aria-label="11 月产线综合排名"><table class="audit-table score-table"><thead><tr><th>排名</th><th>工厂与线别</th><th>竞赛月度达成率</th><th>CTBU 抽检</th><th>工厂＋CTBU 实测达成率</th><th>综合得分</th><th>平均 / 最大 D（mm）</th><th>奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">如东 RD3-RT01</th><td>97.46%<small>达标345/共354点</small></td><td>100.00%<small>达标66/共66点</small></td><td>97.86%<small>达标411/共420点</small></td><td><b>98.47%</b></td><td>2.921 / 7</td><td>标杆产线候选</td></tr><tr><td>2</td><th scope="row">如东 RD3-RT02</th><td>97.44%<small>达标532/共546点</small></td><td>100.00%<small>达标99/共99点</small></td><td>97.83%<small>达标631/共645点</small></td><td><b>98.46%</b></td><td>2.936 / 10</td><td>优秀产线候选</td></tr><tr><td>3</td><th scope="row">如东 RD4-RT02</th><td>97.22%<small>达标420/共432点</small></td><td>100.00%<small>达标297/共297点 · 同厂抽检汇总</small></td><td>97.22%<small>达标420/共432点</small></td><td><b>98.33%</b></td><td>2.898 / 7</td><td>—</td></tr><tr><td>4</td><th scope="row">如东 RD4-RT03</th><td>97.16%<small>达标513/共528点</small></td><td>100.00%<small>达标132/共132点</small></td><td>97.73%<small>达标645/共660点</small></td><td><b>98.30%</b></td><td>2.981 / 7</td><td>—</td></tr><tr><td>5</td><th scope="row">金钰 RT02</th><td>97.50%<small>达标156/共160点</small></td><td>99.06%<small>达标105/共106点 · 同厂抽检汇总</small></td><td>97.50%<small>达标156/共160点</small></td><td><b>98.12%</b></td><td>3.356 / 8</td><td>—</td></tr><tr><td>6</td><th scope="row">海南 RT08</th><td>98.08%<small>达标1122/共1144点</small></td><td>98.00%<small>达标49/共50点</small></td><td>98.07%<small>达标1,171/共1,194点</small></td><td><b>98.05%</b></td><td>2.513 / 10</td><td>—</td></tr><tr><td>7</td><th scope="row">金钰 RT03</th><td>96.67%<small>达标348/共360点</small></td><td>99.06%<small>达标105/共106点 · 同厂抽检汇总</small></td><td>96.67%<small>达标348/共360点</small></td><td><b>97.62%</b></td><td>3.289 / 9</td><td>—</td></tr><tr><td>8</td><th scope="row">孝感 RT14</th><td>95.71%<small>达标892/共932点</small></td><td>100.00%<small>达标100/共100点</small></td><td>95.71%<small>达标892/共932点</small></td><td><b>97.42%</b></td><td>2.623 / 9</td><td>—</td></tr><tr><td>9</td><th scope="row">遂宁 RT01</th><td>97.14%<small>达标848/共873点</small></td><td>97.62%<small>达标82/共84点</small></td><td>97.14%<small>达标848/共873点</small></td><td><b>97.33%</b></td><td>2.843 / 7</td><td>—</td></tr><tr><td>10</td><th scope="row">金钰 RT04</th><td>95.53%<small>达标1369/共1433点</small></td><td>100.00%<small>达标54/共54点</small></td><td>95.70%<small>达标1,423/共1,487点</small></td><td><b>97.32%</b></td><td>3.311 / 9</td><td>—</td></tr><tr><td>11</td><th scope="row">金钰 RT05</th><td>96.00%<small>达标2113/共2201点</small></td><td>98.08%<small>达标51/共52点</small></td><td>96.05%<small>达标2,164/共2,253点</small></td><td><b>96.83%</b></td><td>3.168 / 9</td><td>—</td></tr><tr><td>12</td><th scope="row">孝感 RT13</th><td>97.10%<small>达标2109/共2172点</small></td><td>94.00%<small>达标94/共100点</small></td><td>97.10%<small>达标2,109/共2,172点</small></td><td><b>95.86%</b></td><td>2.545 / 9</td><td>—</td></tr><tr><td>13</td><th scope="row">南宁 RT05</th><td>93.47%<small>达标2090/共2236点</small></td><td>98.00%<small>达标49/共50点</small></td><td>93.57%<small>达标2,139/共2,286点</small></td><td><b>95.28%</b></td><td>2.898 / 8</td><td>—</td></tr><tr><td>14</td><th scope="row">新民 RT10</th><td>91.25%<small>达标1575/共1726点</small></td><td>100.00%<small>达标52/共52点</small></td><td>91.25%<small>达标1,575/共1,726点</small></td><td><b>94.75%</b></td><td>3.159 / 10</td><td>—</td></tr></tbody></table></div>
+<p class="viz-note">竞赛月度达成率用于 60% 权重，CTBU 抽检列用于 40% 权重。另列双方实际检测点合并后的达成率供分析。同厂 CTBU 抽检汇总用于缺抽检产线的评分，合并实测点数只纳入该线实际测到的点。</p></div>
+<div class="line-panel"><h3>最佳改善奖</h3>
+<p class="viz-note">统一比较 11 月 2–8 日与 11 月 23–29 日。按 D≤5 mm 达成率提升幅度排序，同幅度时比较平均 D 下降幅度。</p>
+<div class="award-callout"><strong>孝感 RT13</strong><span>提升 <b>6.18</b> 个百分点，排名第一，期末外观合格率 100%</span></div>
+<div class="score-scroll" tabindex="0" aria-label="最佳改善奖比较表"><table class="audit-table score-table"><thead><tr><th>排名</th><th>工厂与线别</th><th>11/2–8 达成率</th><th>11/23–29 达成率</th><th>提升（百分点）</th><th>平均 D 下降（mm）</th><th>期末外观</th></tr></thead><tbody><tr><td>1</td><th scope="row">孝感 RT13</th><td>92.22%<small>达标498/共540点</small></td><td>98.40%<small>达标492/共500点</small></td><td class="positive"><b>+6.18</b></td><td>+0.247</td><td>100%</td></tr><tr><td>2</td><th scope="row">如东 RD3-RT01</th><td>95.83%<small>达标69/共72点</small></td><td>98.48%<small>达标65/共66点</small></td><td class="positive"><b>+2.65</b></td><td>−0.062</td><td>100%</td></tr><tr><td>3</td><th scope="row">如东 RD4-RT03</th><td>96.21%<small>达标127/共132点</small></td><td>97.73%<small>达标129/共132点</small></td><td class="positive"><b>+1.52</b></td><td>+0.114</td><td>100%</td></tr><tr><td>4</td><th scope="row">海南 RT08</th><td>97.60%<small>达标203/共208点</small></td><td>98.44%<small>达标315/共320点</small></td><td class="positive"><b>+0.84</b></td><td>−0.288</td><td>100%</td></tr><tr><td>5</td><th scope="row">金钰 RT03</th><td>96.00%<small>达标48/共50点</small></td><td>96.15%<small>达标50/共52点</small></td><td class="positive"><b>+0.15</b></td><td>−0.309</td><td>100%</td></tr><tr><td>6</td><th scope="row">金钰 RT05</th><td>96.50%<small>达标607/共629点</small></td><td>96.29%<small>达标701/共728点</small></td><td class="negative"><b>−0.21</b></td><td>−0.160</td><td>100%</td></tr><tr><td>7</td><th scope="row">金钰 RT04</th><td>96.07%<small>达标318/共331点</small></td><td>95.63%<small>达标350/共366点</small></td><td class="negative"><b>−0.44</b></td><td>−0.225</td><td>100%</td></tr><tr><td>8</td><th scope="row">如东 RD3-RT02</th><td>96.53%<small>达标139/共144点</small></td><td>94.70%<small>达标125/共132点</small></td><td class="negative"><b>−1.83</b></td><td>+0.681</td><td>100%</td></tr><tr><td>9</td><th scope="row">遂宁 RT01</th><td>99.40%<small>达标331/共333点</small></td><td>95.24%<small>达标160/共168点</small></td><td class="negative"><b>−4.16</b></td><td>−0.885</td><td>100%</td></tr><tr><td>10</td><th scope="row">南宁 RT05</th><td>96.30%<small>达标520/共540点</small></td><td>89.51%<small>达标580/共648点</small></td><td class="negative"><b>−6.79</b></td><td>−0.721</td><td>100%</td></tr><tr><td>11</td><th scope="row">新民 RT10</th><td>94.26%<small>达标509/共540点</small></td><td>87.39%<small>达标388/共444点</small></td><td class="negative"><b>−6.87</b></td><td>−0.430</td><td>100%</td></tr></tbody></table></div>
+<p class="viz-note">14 条参赛线中，有 11 条在两周均有数据。金钰 RT02、如东 RD4-RT02、孝感 RT14 缺少其中一周数据。11 月 23–29 日参评横幅的外观记录均为合格。</p></div>
+<div class="line-panel"><h3>最佳总经理</h3><p class="viz-note">按工厂与 CTBU 的实际检测点合并计算。已替换的工厂点剔除，CTBU 代测点只计一次。合并达成率相同，比较合并平均 D。</p>
+<div class="score-scroll" tabindex="0" aria-label="11 月工厂排名"><table class="audit-table score-table"><thead><tr><th>排名</th><th>工厂</th><th>工厂实测点</th><th>CTBU 实测点</th><th>合并检测点</th><th>合并平均 D（mm）</th><th>合并达成率</th><th>奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">海南</th><td>1,144</td><td>50</td><td>1,194</td><td>2.482</td><td>98.07%<small>达标1,171/共1,194点</small></td><td>最佳总经理候选</td></tr><tr><td>2</td><th scope="row">如东</th><td>1,860</td><td>297</td><td>2,157</td><td>2.772</td><td>97.68%<small>达标2,107/共2,157点</small></td><td>—</td></tr><tr><td>3</td><th scope="row">遂宁</th><td>789</td><td>84</td><td>873</td><td>2.843</td><td>97.14%<small>达标848/共873点</small></td><td>—</td></tr><tr><td>4</td><th scope="row">孝感</th><td>2,904</td><td>200</td><td>3,104</td><td>2.568</td><td>96.68%<small>达标3,001/共3,104点</small></td><td>—</td></tr><tr><td>5</td><th scope="row">金钰</th><td>4,154</td><td>106</td><td>4,260</td><td>3.213</td><td>96.03%<small>达标4,091/共4,260点</small></td><td>—</td></tr><tr><td>6</td><th scope="row">南宁</th><td>2,236</td><td>50</td><td>2,286</td><td>2.881</td><td>93.57%<small>达标2,139/共2,286点</small></td><td>—</td></tr><tr><td>7</td><th scope="row">新民</th><td>1,674</td><td>52</td><td>1,726</td><td>3.159</td><td>91.25%<small>达标1,575/共1,726点</small></td><td>—</td></tr></tbody></table></div><p class="viz-note">候选按现有数据计算，正式颁奖仍按竞赛方案核实获奖门槛。</p></div>
+</div><div class="dist-block" data-score-panel="9" aria-label="9 月竞赛成绩" hidden><div class="line-panel"><h3>标杆 / 优秀产线综合排名</h3><p class="viz-note">采用源表「9月竞赛结果」中的成绩，金钰 RT02 已按同厂 CTBU 抽检汇总计分。</p><div class="score-scroll" tabindex="0" aria-label="标杆 / 优秀产线综合排名"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂与线别</th><th scope="col">月度达成率</th><th scope="col">CTBU 抽检</th><th scope="col">综合得分</th><th scope="col">平均 / 最大 D（mm）</th><th scope="col">奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">如东 RD4-RT02</th><td>96.45%</td><td>98.61%</td><td><b>97.32%</b></td><td>2.105 / 9</td><td>标杆产线</td></tr>
+<tr><td>2</td><th scope="row">如东 RD3-RT02</th><td>85.67%</td><td>99.31%</td><td><b>91.13%</b></td><td>3.329 / 11</td><td>优秀产线</td></tr>
+<tr><td>3</td><th scope="row">金钰 RT04</th><td>89.76%</td><td>90.74%</td><td><b>90.15%</b></td><td>3.423 / 11</td><td>—</td></tr>
+<tr><td>4</td><th scope="row">遂宁 RT01</th><td>90.97%</td><td>88.89%</td><td><b>90.14%</b></td><td>2.762 / 13</td><td>—</td></tr>
+<tr><td>5</td><th scope="row">海南 RT08</th><td>89.60%</td><td>90.74%</td><td><b>90.06%</b></td><td>2.917 / 11</td><td>—</td></tr>
+<tr><td>6</td><th scope="row">金钰 RT02</th><td>91.16%</td><td>85.75%</td><td><b>89.00%</b></td><td>3.169 / 10</td><td>—</td></tr>
+<tr><td>7</td><th scope="row">新民 RT10</th><td>86.64%</td><td>87.50%</td><td><b>86.98%</b></td><td>3.444 / 13</td><td>—</td></tr>
+<tr><td>8</td><th scope="row">金钰 RT05</th><td>90.59%</td><td>80.77%</td><td><b>86.66%</b></td><td>3.305 / 14</td><td>—</td></tr>
+<tr><td>9</td><th scope="row">孝感 RT14</th><td>89.95%</td><td>81.00%</td><td><b>86.37%</b></td><td>2.801 / 9</td><td>—</td></tr>
+<tr><td>10</td><th scope="row">孝感 RT13</th><td>84.02%</td><td>80.00%</td><td><b>82.41%</b></td><td>3.225 / 10</td><td>—</td></tr>
+<tr><td>11</td><th scope="row">如东 RD3-RT01</th><td>60.00%</td><td>98.48%</td><td><b>75.39%</b></td><td>6.207 / 14</td><td>—</td></tr>
+<tr><td>12</td><th scope="row">南宁 RT05</th><td>85.49%</td><td>29.33%</td><td><b>63.03%</b></td><td>3.176 / 10</td><td>—</td></tr></tbody></table></div></div><div class="line-panel"><h3>最佳改善奖</h3><p class="viz-note">原表备注：南宁首周工厂与 CTBU 达成率相差 58.7 个百分点，取消评奖资格。</p><div class="score-scroll" tabindex="0" aria-label="最佳改善奖"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂与线别</th><th scope="col">第 1 周达成率</th><th scope="col">第 4 周达成率</th><th scope="col">提升（百分点）</th><th scope="col">第 1 周平均 D</th><th scope="col">第 4 周平均 D</th><th scope="col">外观合格率</th><th scope="col">奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">如东 RD3-RT02</th><td>60.40%</td><td>96.50%</td><td>36.10</td><td>4.650</td><td>2.970</td><td>100.00%</td><td>最佳改善奖</td></tr>
+<tr><td>2</td><th scope="row">遂宁 RT01</th><td>72.00%</td><td>98.60%</td><td>26.60</td><td>3.960</td><td>2.340</td><td>100.00%</td><td>—</td></tr>
+<tr><td>3</td><th scope="row">孝感 RT13</th><td>72.80%</td><td>91.80%</td><td>19.00</td><td>4.250</td><td>2.460</td><td>100.00%</td><td>—</td></tr>
+<tr><td>4</td><th scope="row">金钰 RT05</th><td>82.20%</td><td>95.60%</td><td>13.40</td><td>3.220</td><td>3.090</td><td>100.00%</td><td>—</td></tr>
+<tr><td>5</td><th scope="row">金钰 RT04</th><td>83.50%</td><td>96.20%</td><td>12.70</td><td>3.130</td><td>3.540</td><td>100.00%</td><td>—</td></tr>
+<tr><td>6</td><th scope="row">金钰 RT02</th><td>87.90%</td><td>95.20%</td><td>7.30</td><td>3.050</td><td>2.900</td><td>100.00%</td><td>—</td></tr></tbody></table></div></div><div class="line-panel"><h3>最佳总经理</h3><div class="score-scroll" tabindex="0" aria-label="最佳总经理"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂</th><th scope="col">实测点数</th><th scope="col">平均 D（mm）</th><th scope="col">达成率</th><th scope="col">奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">遂宁</th><td>1251</td><td>2.762</td><td>90.97%</td><td>最佳总经理</td></tr>
+<tr><td>2</td><th scope="row">金钰</th><td>2964</td><td>3.332</td><td>90.35%</td><td>—</td></tr>
+<tr><td>3</td><th scope="row">海南</th><td>856</td><td>2.917</td><td>89.60%</td><td>—</td></tr>
+<tr><td>4</td><th scope="row">如东</th><td>1383</td><td>3.111</td><td>87.56%</td><td>—</td></tr>
+<tr><td>5</td><th scope="row">新民</th><td>1280</td><td>3.444</td><td>86.64%</td><td>—</td></tr>
+<tr><td>6</td><th scope="row">孝感</th><td>1936</td><td>3.094</td><td>85.85%</td><td>—</td></tr>
+<tr><td>7</td><th scope="row">南宁</th><td>1537</td><td>3.176</td><td>85.49%</td><td>—</td></tr></tbody></table></div></div></div><div class="dist-block" data-score-panel="10" aria-label="10 月竞赛成绩" hidden><div class="line-panel"><h3>标杆 / 优秀产线综合排名</h3><div class="score-scroll" tabindex="0" aria-label="标杆 / 优秀产线综合排名"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂与线别</th><th scope="col">月度达成率</th><th scope="col">CTBU 抽检</th><th scope="col">综合得分</th><th scope="col">平均 / 最大 D（mm）</th><th scope="col">奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">如东 RD4-RT02</th><td>97.62%</td><td>100.00%</td><td><b>98.57%</b></td><td>2.463 / 7</td><td>标杆产线</td></tr>
+<tr><td>2</td><th scope="row">如东 RD3-RT02</th><td>96.88%</td><td>99.07%</td><td><b>97.75%</b></td><td>3.057 / 8</td><td>优秀产线</td></tr>
+<tr><td>3</td><th scope="row">金钰 RT02</th><td>94.81%</td><td>100.00%</td><td><b>96.89%</b></td><td>2.944 / 10</td><td></td></tr>
+<tr><td>4</td><th scope="row">如东 RD4-RT03</th><td>95.45%</td><td>96.97%</td><td><b>96.06%</b></td><td>3.068 / 10</td><td></td></tr>
+<tr><td>5</td><th scope="row">如东 RD3-RT01</th><td>94.44%</td><td>97.22%</td><td><b>95.56%</b></td><td>2.542 / 7</td><td></td></tr>
+<tr><td>6</td><th scope="row">南宁 RT05</th><td>95.24%</td><td>94.44%</td><td><b>94.92%</b></td><td>2.596 / 10</td><td></td></tr>
+<tr><td>7</td><th scope="row">金钰 RT03</th><td>94.69%</td><td>94.00%</td><td><b>94.41%</b></td><td>2.909 / 10</td><td></td></tr>
+<tr><td>8</td><th scope="row">金钰 RT05</th><td>93.75%</td><td>94.23%</td><td><b>93.94%</b></td><td>3.122 / 10</td><td></td></tr>
+<tr><td>9</td><th scope="row">海南 RT08</th><td>93.29%</td><td>94.44%</td><td><b>93.75%</b></td><td>2.799 / 10</td><td></td></tr>
+<tr><td>10</td><th scope="row">孝感 RT13</th><td>93.00%</td><td>94.00%</td><td><b>93.40%</b></td><td>2.709 / 10</td><td></td></tr>
+<tr><td>11</td><th scope="row">孝感 RT14</th><td>93.03%</td><td>93.00%</td><td><b>93.02%</b></td><td>2.650 / 10</td><td></td></tr>
+<tr><td>12</td><th scope="row">金钰 RT04</th><td>94.03%</td><td>87.04%</td><td><b>91.23%</b></td><td>2.940 / 10</td><td></td></tr>
+<tr><td>13</td><th scope="row">遂宁 RT01</th><td>95.00%</td><td>77.38%</td><td><b>87.95%</b></td><td>2.760 / 11</td><td></td></tr>
+<tr><td>14</td><th scope="row">新民 RT10</th><td>91.86%</td><td>79.63%</td><td><b>86.97%</b></td><td>3.530 / 9</td><td></td></tr></tbody></table></div></div><div class="line-panel"><h3>最佳改善奖</h3><p class="viz-note">有第 1 周数据则以第 1 周为基准，否则用第 2 周，统一与第 5 周比较。</p><div class="score-scroll" tabindex="0" aria-label="最佳改善奖"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂与线别</th><th scope="col">基准周</th><th scope="col">基准达成率</th><th scope="col">第 5 周达成率</th><th scope="col">提升（百分点）</th><th scope="col">平均 D 下降（mm）</th><th scope="col">外观合格率</th></tr></thead><tbody><tr><td>1</td><th scope="row">新民 RT10</th><td>第1周</td><td>87.99%<small>408 点</small></td><td>92.95%<small>156 点</small></td><td>4.96</td><td>0.239</td><td>100.00%</td></tr>
+<tr><td>2</td><th scope="row">南宁 RT05</th><td>第1周</td><td>93.00%<small>100 点</small></td><td>97.22%<small>216 点</small></td><td>4.22</td><td>0.520</td><td>100.00%</td></tr>
+<tr><td>3</td><th scope="row">如东 RD4-RT02</th><td>第2周</td><td>96.01%<small>276 点</small></td><td>100.00%<small>144 点</small></td><td>3.99</td><td>1.069</td><td>100.00%</td></tr>
+<tr><td>4</td><th scope="row">海南 RT08</th><td>第2周</td><td>92.59%<small>108 点</small></td><td>95.67%<small>208 点</small></td><td>3.08</td><td>0.183</td><td>100.00%</td></tr>
+<tr><td>5</td><th scope="row">如东 RD4-RT03</th><td>第1周</td><td>96.21%<small>132 点</small></td><td>98.48%<small>132 点</small></td><td>2.27</td><td>1.515</td><td>100.00%</td></tr>
+<tr><td>6</td><th scope="row">金钰 RT05</th><td>第1周</td><td>92.89%<small>239 点</small></td><td>94.71%<small>208 点</small></td><td>1.82</td><td>1.107</td><td>100.00%</td></tr>
+<tr><td>7</td><th scope="row">如东 RD3-RT02</th><td>第2周</td><td>95.14%<small>144 点</small></td><td>95.83%<small>144 点</small></td><td>0.69</td><td>0.722</td><td>100.00%</td></tr>
+<tr><td>8</td><th scope="row">金钰 RT04</th><td>第1周</td><td>95.33%<small>150 点</small></td><td>93.20%<small>250 点</small></td><td>-2.13</td><td>0.572</td><td>100.00%</td></tr>
+<tr><td>9</td><th scope="row">金钰 RT03</th><td>第1周</td><td>95.45%<small>154 点</small></td><td>93.00%<small>100 点</small></td><td>-2.45</td><td>0.482</td><td>100.00%</td></tr>
+<tr><td>10</td><th scope="row">孝感 RT13</th><td>第2周</td><td>96.91%<small>324 点</small></td><td>92.44%<small>516 点</small></td><td>-4.47</td><td>0.040</td><td>100.00%</td></tr>
+<tr><td>11</td><th scope="row">遂宁 RT01</th><td>第2周</td><td>99.74%<small>387 点</small></td><td>93.42%<small>304 点</small></td><td>-6.32</td><td>-0.530</td><td>100.00%</td></tr></tbody></table></div></div><div class="line-panel"><h3>最佳总经理</h3><div class="score-scroll" tabindex="0" aria-label="最佳总经理"><table class="audit-table score-table"><thead><tr><th scope="col">排名</th><th scope="col">工厂</th><th scope="col">实测点数</th><th scope="col">平均 D（mm）</th><th scope="col">达成率</th><th scope="col">奖项</th></tr></thead><tbody><tr><td>1</td><th scope="row">如东</th><td>1847</td><td>2.825</td><td>96.64%</td><td>最佳总经理</td></tr>
+<tr><td>2</td><th scope="row">南宁</th><td>1281</td><td>2.596</td><td>95.24%</td><td></td></tr>
+<tr><td>3</td><th scope="row">遂宁</th><td>1260</td><td>2.760</td><td>95.00%</td><td></td></tr>
+<tr><td>4</td><th scope="row">金钰</th><td>3714</td><td>3.002</td><td>94.13%</td><td></td></tr>
+<tr><td>5</td><th scope="row">海南</th><td>790</td><td>2.799</td><td>93.29%</td><td></td></tr>
+<tr><td>6</td><th scope="row">孝感</th><td>2603</td><td>2.688</td><td>93.01%</td><td></td></tr>
+<tr><td>7</td><th scope="row">新民</th><td>1486</td><td>3.530</td><td>91.86%</td><td></td></tr></tbody></table></div></div></div><p class="viz-note">9 月和 10 月成绩分别引用工作簿「9月综合排名」及「10月综合排名」中的月度竞赛结果。</p></section>
+</main>
+<footer>统计期间 2026 年 9 月 1 日至 11 月 30 日</footer>
+<script>
+(function report(data) {
+  const $ = id => document.getElementById(id);
+  const rate = ([pass, total]) => 100 * pass / total;
+  const fixed = value => value.toFixed(2);
+  const pct = row => `${fixed(rate(row))}%`;
+  const delta = value => `${value >= 0 ? '+' : '−'}${fixed(Math.abs(value))}`;
+  const points = value => value.toLocaleString('zh-CN');
+  const gaps = ([pass, total]) => total - pass;
+  const months = ['9月', '10月', '11月'];
+  const displayLine = name => name.replace(/^RT([1-9])$/, 'RT0$1');
+  const spread = ([a, , b]) => rate(b) - rate(a);
+  const plants = Object.entries(data.plants).sort((a, b) => spread(b[1].months) - spread(a[1].months));
+  const overall = data.overall;
+  const final = overall[2];
+  const topGaps = ['金钰', '新民', '南宁'].reduce((n, name) => n + gaps(data.plants[name].months[2]), 0);
+  $('headline').textContent = pct(final);
+  const [september] = overall;
+  $('nov-gain').textContent = delta(rate(final) - rate(september));
+  $('nov-rate-range').textContent = '9 月 ' + pct(september) + ' → 11 月 ' + pct(final);
+  $('nov-d-drop').textContent = (september[2] - final[2]).toFixed(2);
+  $('nov-d-range').textContent = '9 月 ' + september[2].toFixed(2) + ' mm → 11 月 ' + final[2].toFixed(2) + ' mm';
+  $('concentration').textContent = `${topGaps} / ${gaps(final)}`;
+  $('concentration-copy').textContent = `金钰、新民、南宁合计占 11 月未达标点的 ${(100 * topGaps / gaps(final)).toFixed(1)}%。`;
+  $('trend-values').innerHTML = overall.map((r, i) => `<div><span>${months[i]}</span><small>达标${points(r[0])}/共${points(r[1])}点</small></div>`).join('');
+function renderOtherCharts(overall, months) {
+  function plotBars(id, values, max, unit, digits, color) {
+    document.getElementById(id).innerHTML = values.map((value, i) => {
+      const label = value.toFixed(digits) + ' ' + unit;
+      const height = Math.min(83, value / max * 83);
+      return `<div class="month-bar"><div class="month-bar-track" style="--height:${height}%;--bar-color:${color}">` +
+        `<span class="month-bar-value">${label}</span><span class="month-bar-fill" aria-hidden="true"></span></div>` +
+        `<span class="month-bar-label">${months[i]}</span></div>`;
+    }).join('');
+  }
+  plotBars('severe-chart', overall.map(row => row[3]), 40, '点', 0, '#B04B2B');
+  plotBars('mean-chart', overall.map(row => row[2]), 3.5, 'mm', 2, '#176B5C');
+}
+  renderOtherCharts(overall, months);
+
+  const plot = $('plot');
+  plot.setAttribute('aria-label', '整体达成率，' + overall.map((r, i) => months[i] + ' ' + pct(r)).join('，'));
+  function drawTrend() {
+    const dpr = window.devicePixelRatio || 1;
+    const width = plot.clientWidth;
+    const height = plot.clientHeight;
+    if (!width) return;
+    plot.width = Math.round(width * dpr);
+    plot.height = Math.round(height * dpr);
+    const ctx = plot.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const x = i => width * (i + 0.5) / 3;
+    const y = v => (100 - v) * (height - 15) / 15 + 10;
+    function trace() {
+      ctx.beginPath();
+      overall.forEach((r, i) => i ? ctx.lineTo(x(i), y(rate(r))) : ctx.moveTo(x(i), y(rate(r))));
+    }
+    trace();
+    ctx.lineTo(x(2), y(85));
+    ctx.lineTo(x(0), y(85));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(23,107,92,.07)';
+    ctx.fill();
+    trace();
+    ctx.strokeStyle = '#176B5C';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    overall.forEach((row, i) => {
+      ctx.beginPath();
+      ctx.arc(x(i), y(rate(row)), i === 2 ? 6 : 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#176B5C';
+      ctx.fill();
+      ctx.font = width < 360 ? '700 14px system-ui' : '700 17px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = i === 2 ? '#176B5C' : '#111111';
+      ctx.fillText(pct(row), x(i), y(rate(row)) - 10);
+    });
+  }
+  new ResizeObserver(drawTrend).observe(plot);
+  drawTrend();
+  const tabs = $('factory-tabs');
+  tabs.innerHTML = plants.map(([name, p], i) => `<button type="button" class="factory" data-index="${i}" aria-pressed="false"><b>${name}</b><span>${pct(p.months[2])}</span><span class="factory-meter" aria-hidden="true" style="--bar:${100 * spread(p.months) / 11}%"></span><small>${delta(spread(p.months))} 个百分点</small></button>`).join('');
+  const renderStationFailures = (function stationFailure(channelZones) {
+  const regionNames = ['前五粒', '中段', '最后五粒'];
+  const channelName = ({line, channel}) => `${displayLine(line)} 通道 ${channel}`;
+  const describeTop = records => records.map(channelName).join('、');
+
+  function summarizeChannels(records) {
+    const measured = records.filter(entry => entry.rows[2][1] > 0);
+    const gapsFor = entry => gaps(entry.rows[2]);
+    const lowest = Math.min(...measured.map(entry => rate(entry.rows[2])));
+    const most = Math.max(...measured.map(gapsFor));
+    const lowRows = measured.filter(entry => rate(entry.rows[2]) === lowest);
+    const highRows = measured.filter(entry => gapsFor(entry) === most);
+    const sum = measured.reduce((n, entry) => n + gapsFor(entry), 0);
+    if (sum === 0) return `11 月有 ${measured.length} 个通道留有实测记录，所有检测点均达标。`;
+    const availability = measured.length < records.length ? `11 月有实测记录的通道共 ${measured.length} 个。` : '';
+    const first = lowRows.length === measured.length
+      ? `11 月 ${measured.length} 个通道的达成率均为 ${fixed(lowest)}%。`
+      : `11 月达成率最低的是 ${describeTop(lowRows)}，为 ${fixed(lowest)}%。`;
+    const share = 100 * most * highRows.length / sum;
+    const also = highRows.length === measured.length
+      ? `各通道均有 ${most} 个超标点，全厂合计 ${sum} 个。`
+      : `${describeTop(highRows)}${highRows.length > 1 ? '各有' : '有'} ${most} 个超标点，为本厂最多，${highRows.length > 1 ? '合计' : ''}占全厂超标点的 ${share.toFixed(1)}%。`;
+    return availability + first + also;
+  }
+
+
+  function renderFailures(rows, max, zones) {
+    const values = rows.map(([pass, total]) => total ? 100 * (total - pass) / total : '');
+    const label = values.map((v, i) => months[i] + ' ' + (v === '' ? '无实测' : fixed(v) + '%')).join('，');
+    const canvas = '<canvas class="station-plot failure-plot" role="img" aria-label="超标率，' + label + '" data-rates="' + values.join(',') + '" data-ceiling="' + max + '"></canvas>';
+    const cells = rows.map(([pass, total], i) => '<div><b>' + months[i] + '</b><small>' +
+      (total ? '超标' + points(total - pass) + '/共' + points(total) + '点' : '无实测') + '</small></div>').join('');
+    const positions = zones?.map(([high, total], i) => regionNames[i] + ' ' + (total ? high + ' 点' : '无实测')).join('、');
+    const hasComparison = values[1] !== '' && values[2] !== '';
+    const change = hasComparison ? Number((values[2] - values[1]).toFixed(2)) : 0;
+    const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+    const marker = change > 0 ? '↑' : change < 0 ? '↓' : '—';
+    const changeLabel = !hasComparison ? '无可比数据' : change === 0 ? '持平' : (change > 0 ? '上升 ' : '下降 ') + fixed(Math.abs(change)) + ' 个百分点';
+    const badge = '<div class="failure-direction ' + direction + '"><span>11 月较 10 月</span>' +
+      '<strong aria-hidden="true">' + marker + '</strong><b>' + changeLabel + '</b></div>';
+    return '<div><div class="failure-chart-layout"><div>' + canvas + '<div class="station-months">' + cells + '</div></div>' +
+      badge + '</div>' + (positions ? '<p class="failure-locations"><b>11 月超标点位置：</b>' + positions + '</p>' : '') + '</div>';
+  }
+
+  return function renderStationFailures(name, p, lines) {
+    const records = Object.entries(lines).flatMap(([line, channels]) =>
+      Object.entries(channels).map(([channel, rows]) => ({line, channel, rows})));
+    const max = Math.max(5, Math.ceil(Math.max(...records.flatMap(entry => entry.rows).filter(r => r[1]).map(r => 100 - rate(r))) / 5) * 5);
+    $('factory-note').textContent = summarizeChannels(records);
+
+    const allLines = p.lines.slice().sort((a, b) => gaps([b[1], b[2]]) - gaps([a[1], a[2]]));
+    $('line-items').innerHTML = allLines.map(([line, pass, total], i) => {
+      const channels = records.filter(entry => entry.line === line);
+      return `<details class="line station-line"${i === 0 ? ' open' : ''}><summary><b>${displayLine(line)}</b><span>11 月达成率 ${pct([pass, total])}</span><span>${total - pass} 点超标</span></summary><div class="station-channels">${channels.map(({channel, rows}) => `<div class="station-channel"><h4>通道 ${channel}</h4>${renderFailures(rows, max, channelZones[name]?.[line]?.[channel])}</div>`).join('')}</div></details>`;
+    }).join('');
+  };
+})({"南宁":{"RT5":{"1":[[11,90],[15,304],[8,90]],"2":[[7,125],[23,409],[3,125]],"3":[[6,125],[22,409],[11,125]],"4":[[14,90],[23,304],[4,90]]}},"如东":{"RD3-RT01":{"1":[[0,25],[4,124],[0,25]],"2":[[0,25],[3,124],[0,25]],"3":[[0,5],[0,26],[0,5]],"4":[[0,5],[2,26],[0,5]]},"RD3-RT02":{"1":[[0,25],[0,121],[1,25]],"2":[[1,25],[4,121],[0,25]],"3":[[1,25],[3,118],[0,25]],"4":[[0,20],[3,95],[1,20]]},"RD4-RT02":{"1":[[0,15],[2,78],[0,15]],"2":[[0,15],[1,78],[0,15]],"3":[[2,15],[2,78],[0,15]],"4":[[0,15],[4,78],[1,15]]},"RD4-RT03":{"1":[[1,25],[4,115],[0,25]],"2":[[0,25],[2,115],[0,25]],"3":[[0,25],[6,115],[0,25]],"4":[[0,25],[2,115],[0,25]]}},"孝感":{"RT13":{"1":[[7,105],[1,333],[7,105]],"2":[[1,105],[10,333],[2,105]],"3":[[8,105],[3,333],[10,105]],"4":[[4,105],[2,333],[8,105]]},"RT14":{"1":[[4,45],[0,143],[5,45]],"2":[[9,45],[5,143],[0,45]],"3":[[3,45],[0,143],[1,45]],"4":[[6,45],[0,143],[7,45]]}},"新民":{"RT10":{"1":[[0,160],[0,543],[52,160]],"2":[[0,160],[1,543],[98,160]]}},"海南":{"RT8":{"1":[[2,115],[7,367],[3,115]],"2":[[3,115],[6,367],[2,115]]}},"遂宁":{"RT1":{"1":[[1,40],[4,143],[1,40]],"2":[[1,60],[4,205],[0,60]],"3":[[2,60],[9,205],[3,60]]}},"金钰":{"RT2":{"1":[[2,15],[0,50],[1,15]],"2":[[0,15],[1,50],[0,15]]},"RT3":{"1":[[2,35],[2,110],[2,35]],"2":[[0,35],[2,110],[4,35]]},"RT4":{"1":[[6,140],[13,464],[10,140]],"2":[[7,140],[19,463],[9,140]]},"RT5":{"1":[[6,105],[14,341],[4,105]],"2":[[6,105],[12,340],[6,105]],"3":[[4,110],[9,356],[5,110]],"4":[[3,110],[17,356],[3,110]]}}});
+  const renderStationCharts = (function factoryCharts(channelHistory) {
+  const monthLine = $('factory-months');
+  const trendObserver = new ResizeObserver(entries => entries.forEach(entry => drawFactoryTrend(entry.target)));
+  function drawFactoryTrend(canvas) {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(ratio, ratio);
+    const values = canvas.dataset.rates.split(',').map(s => s === '' ? null : Number(s));
+    const ceiling = Number(canvas.dataset.ceiling);
+    const x = i => width * (i + 0.5) / 3;
+    const y = v => 22 + (1 - v / ceiling) * (height - 30);
+    ctx.strokeStyle = '#B04B2B';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    values.forEach((value, i) => {
+      if (value === null) return;
+      if (i && values[i - 1] !== null) ctx.lineTo(x(i), y(value));
+      else ctx.moveTo(x(i), y(value));
+    });
+    ctx.stroke();
+    const base = width < 350 ? 13 : 16;
+    ctx.font = `700 ${base}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    values.forEach((value, i) => {
+      if (value === null) return;
+      ctx.fillStyle = '#B04B2B';
+      ctx.beginPath();
+      ctx.arc(x(i), y(value), 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8A3C2C';
+      ctx.fillText(value.toFixed(2) + '%', x(i), y(value) - 7);
+    });
+  }
+
+  function renderFactoryBars(rows) {
+    return '<div class="month-bars station-bars" aria-label="工厂各月达成率">' + rows.map(([pass,total],i) => {
+      const v = total ? rate([pass,total]) : 0;
+      return '<div class="month-bar"><div class="month-bar-track" style="--height:' + (v * .78) + '%;--bar-color:#176B5C">' +
+        '<span class="month-bar-value">' + (total ? fixed(v) + '%' : '无实测') + '</span><span class="month-bar-fill" aria-hidden="true"></span></div>' +
+        '<span class="month-bar-label">' + months[i] + '</span><small>' + (total ? '达标' + points(pass) + '/共' + points(total) + '点' : '') + '</small></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderStationCharts(name, p) {
+    trendObserver.disconnect();
+    const lines = channelHistory[name];
+    monthLine.innerHTML = renderFactoryBars(p.months);
+    renderStationFailures(name, p, lines);
+    document.querySelectorAll('#factory-detail .station-plot').forEach(canvas => {
+      trendObserver.observe(canvas);
+      drawFactoryTrend(canvas);
+    });
+  }
+  return renderStationCharts;
+})({"南宁":{"RT5":{"1":[[332,397],[306,316],[450,484]],"2":[[339,396],[342,366],[626,659]],"3":[[331,397],[347,366],[620,659]],"4":[[312,347],[327,341],[443,484]]}},"如东":{"RD3-RT01":{"1":[[76,99],[69,72],[170,174]],"2":[[70,102],[69,72],[171,174]],"3":[[0,0],[0,0],[36,36]],"4":[[0,0],[0,0],[34,36]]},"RD3-RT02":{"1":[[170,216],[178,180],[170,171]],"2":[[185,216],[176,180],[166,171]],"3":[[169,180],[172,180],[164,168]],"4":[[205,216],[139,144],[131,135]]},"RD4-RT02":{"1":[[176,177],[175,177],[106,108]],"2":[[171,177],[176,176],[107,108]],"3":[[171,177],[205,213],[104,108]],"4":[[168,177],[171,177],[103,108]]},"RD4-RT03":{"1":[[0,0],[187,198],[160,165]],"2":[[0,0],[193,198],[163,165]],"3":[[0,0],[94,99],[159,165]],"4":[[0,0],[94,99],[163,165]]}},"孝感":{"RT13":{"1":[[325,379],[414,443],[528,543]],"2":[[271,352],[422,443],[530,543]],"3":[[320,354],[419,443],[522,543]],"4":[[289,354],[393,442],[529,543]]},"RT14":{"1":[[175,208],[247,258],[224,233]],"2":[[163,181],[237,258],[219,233]],"3":[[138,154],[238,258],[229,233]],"4":[[142,154],[238,258],[220,233]]}},"新民":{"RT10":{"1":[[613,668],[735,770],[811,863]],"2":[[545,668],[673,770],[764,863]]}},"海南":{"RT8":{"1":[[416,455],[397,422],[585,597]],"2":[[400,455],[391,422],[586,597]]}},"遂宁":{"RT1":{"1":[[284,324],[375,412],[217,223]],"2":[[447,504],[447,463],[320,325]],"3":[[479,504],[375,385],[311,325]]}},"金钰":{"RT2":{"1":[[169,185],[284,297],[77,80]],"2":[[192,211],[282,297],[79,80]]},"RT3":{"1":[[0,0],[266,279],[174,180]],"2":[[0,0],[262,279],[174,180]]},"RT4":{"1":[[515,578],[657,697],[715,744]],"2":[[551,609],[649,696],[708,743]]},"RT5":{"1":[[306,339],[366,391],[527,551]],"2":[[372,417],[342,364],[526,550]],"3":[[340,366],[268,286],[558,576]],"4":[[324,365],[317,338],[553,576]]}}});
+
+  function selectPlant(i) {
+    const [name, p] = plants[i];
+    const [first, previous, latest] = p.months;
+    for (const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed', Number(button.dataset.index) === i);
+    $('factory-name').textContent = name;
+    $('factory-change').textContent = `11 月环比 ${delta(rate(latest) - rate(previous))} 个百分点｜较 9 月 ${delta(rate(latest) - rate(first))} 个百分点`;
+    renderStationCharts(name, p);
+  }
+  tabs.addEventListener('click', e => {
+    const button = e.target.closest('button[data-index]');
+    if (button) selectPlant(Number(button.dataset.index));
+  });
+  selectPlant(0);
+  $('audit-rows').innerHTML = data.audit.map(([m, day, name, factory, ctbu, matches]) => `<tr><th scope="row">${m}/${day} ${name}<small>${displayLine(matches[0][0])} · 通道 ${matches.map(item => item[1]).join('、')} · ${matches[0][2]}</small></th><td>${pct(factory)}<small>达标${points(factory[0])}/共${points(factory[1])}点</small></td><td>${pct(ctbu)}<small>达标${points(ctbu[0])}/共${points(ctbu[1])}点</small></td><td class="attention">${delta(rate(ctbu) - rate(factory))}</td></tr>`).join('');
+})({"overall":[[10651,12058,3.131116271355117,38,442],[13114,13925,2.87181328545781,1,510],[14932,15600,2.8924358974358975,0,573]],"plants":{"南宁":{"months":[[1314,1537,3.175666883539362,0,58],[1322,1389,2.5939524838012957,0,53],[2139,2286,2.8814523184601923,0,86]],"lines":[["RT5",2139,2286,2.8814523184601923,0,[[1,450,484],[2,626,659],[3,620,659],[4,443,484]]]]},"如东":{"months":[[1561,1737,2.945308002302821,21,49],[2098,2165,2.7404157043879906,0,62],[2107,2157,2.7719054242002783,0,63]],"lines":[["RD3-RT01",411,420,2.7,0,[[1,170,174],[2,171,174],[3,36,36],[4,34,36]]],["RD3-RT02",631,645,2.772093023255814,0,[[1,170,171],[2,166,171],[3,164,168],[4,131,135]]],["RD4-RT02",420,432,2.8981481481481484,0,[[1,106,108],[2,107,108],[3,104,108],[4,103,108]]],["RD4-RT03",645,660,2.734848484848485,0,[[1,160,165],[2,163,165],[3,159,165],[4,163,165]]]]},"孝感":{"months":[[1823,2136,3.103932584269663,0,84],[2608,2803,2.6792722083481983,0,108],[3001,3104,2.568298969072165,0,120]],"lines":[["RT13",2109,2172,2.544659300184162,0,[[1,528,543],[2,530,543],[3,522,543],[4,529,543]]],["RT14",892,932,2.6233905579399144,0,[[1,224,233],[2,219,233],[3,229,233],[4,220,233]]]]},"新民":{"months":[[1158,1336,3.4176646706586826,3,50],[1408,1540,3.551948051948052,0,58],[1575,1726,3.1587485515643103,0,64]],"lines":[["RT10",1575,1726,3.1587485515643103,0,[[1,811,863],[2,764,863]]]]},"海南":{"months":[[816,910,2.924175824175824,3,34],[788,844,2.7535545023696684,0,32],[1171,1194,2.4815745393634843,0,46]],"lines":[["RT8",1171,1194,2.4815745393634843,0,[[1,585,597],[2,586,597]]]]},"遂宁":{"months":[[1210,1332,2.774774774774775,6,50],[1197,1260,2.7603174603174603,1,46],[848,873,2.843069873997709,0,32]],"lines":[["RT1",848,873,2.843069873997709,0,[[1,217,223],[2,320,325],[3,311,325]]]]},"金钰":{"months":[[2769,3070,3.324104234527687,5,117],[3693,3924,2.9745158002038736,0,151],[4091,4260,3.2129107981220657,0,162]],"lines":[["RT2",156,160,3.35625,0,[[1,77,80],[2,79,80]]],["RT3",348,360,3.2888888888888888,0,[[1,174,180],[2,174,180]]],["RT4",1423,1487,3.2831203765971755,0,[[1,715,744],[2,708,743]]],["RT5",2164,2253,3.1442521083000443,0,[[1,527,551],[2,526,550],[3,558,576],[4,553,576]]]]}},"audit":[[9,3,"南宁",[66,75],[22,75],[["RT5",1,"B2016J27E"],["RT5",2,"B2016J27E"],["RT5",3,"B2016J27E"]]],[10,16,"遂宁",[81,84],[65,84],[["RT1",1,"B20ASJ2"],["RT1",2,"B20ASJ2"],["RT1",3,"B20ASJ2"]]],[11,17,"新民",[44,52],[52,52],[["RT10",1,"B20A6J3"],["RT10",2,"B20A6J3"]]],[11,20,"遂宁",[61,84],[82,84],[["RT1",1,"B20ASJ2"],["RT1",2,"B20ASJ2"],["RT1",3,"B20ASJ2"]]]]});
+(function distribution(data, lines) {
+  const $ = id => document.getElementById(id);
+  const factory = $('d-factory');
+  const line = $('d-line');
+  const fit = $('d-fit');
+  const month = $('p-month');
+  const months = [9, 10, 11];
+  const display = value => value.replace(/^RT([1-9])$/, 'RT0$1');
+  const format = value => value.toLocaleString('zh-CN');
+  const mm = value => value.toFixed(3);
+  for (const label of Object.keys(data.series)) factory.add(new Option(label, label));
+  function setLines() {
+    line.replaceChildren(new Option('全部线别', ''));
+    for (const key of Object.keys(lines[factory.value] || {})) line.add(new Option(display(key), key));
+    line.disabled = line.options.length === 1;
+  }
+  function selected() {
+    return line.value ? lines[factory.value][line.value] : data.series[factory.value];
+  }
+  function density(x, { mean, sd }) {
+    return sd > 0 ? Math.exp(-0.5 * ((x - mean) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI)) : 0;
+  }
+  let charts = [];
+  function draw() {
+    const max = Math.max(...charts.flatMap(({ row }) => [...row.hist.map(n => n / row.n), fit.checked && row.sd ? density(row.mean, row) : 0]));
+    const step = max > 0.35 ? 0.2 : max > 0.12 ? 0.1 : 0.05;
+    const ceiling = Math.ceil(max / step) * step;
+    for (const { canvas, row } of charts) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) continue;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const c = canvas.getContext('2d');
+      c.scale(scale, scale);
+      const bottom = h - 23;
+      const x = value => 33 + (value + 0.5) * (w - 41) / 15;
+      const y = value => bottom - value / ceiling * (h - 36);
+      c.font = '11px system-ui';
+      c.fillStyle = '#111111';
+      for (const value of [0, ceiling / 2, ceiling]) {
+        c.fillText(`${Math.round(value * 100)}%`, 0, y(value) + 3);
+        c.fillRect(33, y(value), w - 40, 0.4);
+      }
+      row.hist.forEach((n, i) => {
+        const top = y(n / row.n);
+        c.fillStyle = i > 5 ? '#B04B2B' : '#176B5C';
+        c.fillRect(x(i - 0.42), top, x(i + 0.42) - x(i - 0.42), bottom - top);
+      });
+      c.fillStyle = '#111111';
+      c.textAlign = 'center';
+      for (const tick of [0, 5, 10, 14]) c.fillText(String(tick), x(tick), h - 6);
+      if (fit.checked && row.sd) {
+        c.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const value = i / 10;
+          const py = y(density(value, row));
+          if (i) c.lineTo(x(value), py);
+          else c.moveTo(x(value), py);
+        }
+        c.strokeStyle = '#111111';
+        c.lineWidth = 2;
+        c.setLineDash([4, 3]);
+        c.stroke();
+      }
+    }
+  }
+  const observer = new ResizeObserver(draw);
+  function renderCharts() {
+    observer.disconnect();
+    charts = [];
+    $('d-charts').innerHTML = '';
+    const source = selected();
+    for (const m of months) {
+      const card = document.createElement('div');
+      card.className = 'd-chart';
+      const row = source[m]?.dist;
+      card.innerHTML = row ? `<b>${m}月 · ${format(row.n)} 点</b>
+        <canvas aria-label="${m}月 D 值直方图，均值 ${row.mean} mm，P95 ${row.p95} mm" role="img"></canvas>
+        <small>均值 ${mm(row.mean)} · 标准差 ${mm(row.sd)} mm</small>
+        <small>P95 ${row.p95.toFixed(2)} mm · 偏度 ${row.skew.toFixed(2)}</small>` : `<b>${m}月</b><small>该线别无实测记录</small>`;
+      $('d-charts').append(card);
+      if (row) {
+        const canvas = card.querySelector('canvas');
+        charts.push({ canvas, row });
+        observer.observe(canvas);
+      }
+    }
+    draw();
+  }
+  function meanShade(mean) {
+    if (mean > 5) return 'd-mean-over';
+    const band = [2.5, 3, 3.5, 4, 5].findIndex(limit => mean <= limit);
+    return 'd-mean-' + (band + 1);
+  }
+  function renderPositions() {
+    const p = selected()[month.value]?.pos;
+    const grid = $('p-grid');
+    const zones = $('p-zones');
+    const summary = $('p-summary');
+    if (!p) {
+      grid.textContent = '该线别在所选月份无实测记录。';
+      zones.replaceChildren();
+      summary.textContent = '';
+      return;
+    }
+    grid.innerHTML = p.pos.map(([n, mean, high], i) => {
+      const label = `${i + 1}#`;
+      if (!n) return `<div class="p-cell empty"><small>${label}</small><small>无实测</small></div>`;
+      const shade = meanShade(mean);
+      const shown = (Math.round(mean * 100 + 1e-9) / 100).toFixed(2);
+      return `<div class="p-cell d-mean-cell ${shade}"><small>${label}</small><b>${shown} mm</b><small>超标${high}/共${n}点</small></div>`;
+    }).join('');
+    zones.innerHTML = p.zones.map(([n, mean, high], i) => {
+      const label = ['前五粒', '中间点位', '最后五粒'][i];
+      if (!n) return `<div class="d-value-empty"><span>${label}</span><small>无实测</small></div>`;
+      const shade = meanShade(mean);
+      return `<div class="d-mean-cell ${shade}"><span>${label}</span><b>${(Math.round(mean * 100 + 1e-9) / 100).toFixed(2)} mm</b><small>超标${format(high)}/共${format(n)}点（${(100 * high / n).toFixed(2)}%）</small></div>`;
+    }).join('');
+    const lengths = Object.entries(p.lengths).map(([length, count]) => `${length} 粒 ${count} 幅`).join('、');
+    summary.textContent = `${p.highs} / ${p.count} 幅的最后五粒平均 D 高于前五粒。横幅末个实测粒号分布为 ${lengths}。`;
+  }
+  factory.addEventListener('change', () => { setLines(); renderCharts(); renderPositions(); });
+  line.addEventListener('change', () => { renderCharts(); renderPositions(); });
+  fit.addEventListener('change', draw);
+  month.addEventListener('change', renderPositions);
+  setLines();
+  renderCharts();
+  renderPositions();
+
+  const zoneNames = ['前五粒', '中段', '最后五粒'];
+  const crossOrder = ['新民', '孝感', '如东', '南宁', '金钰', '遂宁', '海南'];
+  const periodNotes = {
+    '整体': '11 月新民贡献了七厂超过一半的尾部超标点。工厂之间的偏高位置不同，可点击工厂查看跨月对照。',
+    '新民': 'RT10 三个月尾部超标率均高于 40%，11 月有 150 个超标点在最后五粒。11 月 2–8 日尾部超标率为 31%，23–29 日升至 70%，全月通道 2 更突出。',
+    '孝感': '9–11 月，前五粒和最后五粒的超标率都高于同月中段。11 月 RT14 的 40 个超标点中有 35 个在两端，36 个出现在 11 月 2–8 日。',
+    '如东': '9 月整体超标率以两端较高，11 月转为中段较高。11 月 RD4-RT03 的 15 个超标点中有 14 个在中段，四个有检测记录的周都出现了中段超标。',
+    '南宁': '9、10 月最后五粒超标率最高，11 月变为前五粒最高。11 月下旬全幅超标率升至 10.55%，头、中、尾均有超标。',
+    '金钰': '三个月最后五粒的超标率都高于中段。RT04 表现更明显，11 月尾部为 7.04%，中段为 3.58%；RT05 的超标点分布较广。',
+    '遂宁': '9、10 月前五粒的超标率相对较高，11 月各段超标率在 2.50%–3.07%。主要异常是 RT01 通道 3 在 11 月 16 日的一幅横幅，25 点中有 10 点超标。',
+    '海南': 'RT08 在 9 月最后五粒超标率为 14.71%，10 月降至 7.50%，11 月降至 2.17%。11 月三段均低于 2.30%，未见明显集中。'
+  };
+  const crossMonth = $('cross-month');
+  const risk = v => v === 0 ? 0 : v <= 5 ? 1 : v <= 10 ? 2 : v <= 20 ? 3 : 4;
+  function zoneCell([n, mean, high]) {
+    const value = 100 * high / n;
+    return '<td class="heat-' + risk(value) + '"><b>' + value.toFixed(2) + '%</b><small>超标' + format(high) + '/共' + format(n) + '点</small></td>';
+  }
+  function renderCross() {
+    const m = crossMonth.value;
+    $('cross-rows').innerHTML = crossOrder.map(name => {
+      const chosen = name === factory.value;
+      return '<tr><th scope="row"><button type="button" data-plant="' + name +
+        '" aria-pressed="' + chosen + '">' + name + '</button></th>' +
+        data.series[name][m].pos.zones.map(zoneCell).join('') + '</tr>';
+    }).join('');
+    const total = data.series['整体'][m].pos.zones[2][2];
+    const mine = data.series['新民'][m].pos.zones[2][2];
+    const allZones = data.series['整体'][m].pos.zones;
+    const xinminZones = data.series['新民'][m].pos.zones;
+    const otherRate = i => 100 * (allZones[i][2] - xinminZones[i][2]) / (allZones[i][0] - xinminZones[i][0]);
+    const end = m === '11' ? '其余六厂合看，头部超标率为 ' + otherRate(0).toFixed(2) + '%，尾部为 ' + otherRate(2).toFixed(2) + '%。' : '';
+    $('cross-summary').textContent = m + ' 月七厂尾部共有 ' + total +
+      ' 个超标点，其中新民 ' + mine + ' 个，占 ' + (100 * mine / total).toFixed(1) + '%。' + end;
+  }
+
+  function describeLine(source) {
+    const facts = [];
+    const repeat = Array.from({length:36}, () => []);
+    for (const m of months) {
+      const positions = source[m]?.pos;
+      if (!positions) {
+        facts.push(m + ' 月无实测记录。');
+        continue;
+      }
+      const rates = positions.zones.map(([n, mean, high]) => n ? 100 * high / n : -1);
+      const maxRate = Math.max(...rates);
+      if (maxRate === 0) {
+        facts.push(m + ' 月已测点位均达标。');
+      } else if (maxRate > 0) {
+        const best = rates.flatMap((rate, i) => {
+          const [n, , high] = positions.zones[i];
+          return rate === maxRate ? [zoneNames[i] + ' ' + rate.toFixed(2) + '%（超标' + format(high) + '/共' + format(n) + '点）'] : [];
+        });
+        facts.push(m + ' 月超标率最高：' + best.join('、') + '。');
+      }
+      positions.pos.forEach(([n, , high], i) => {
+        if (high) repeat[i].push({m, n, high});
+      });
+    }
+    const recurring = repeat.map((rows,i) => ({i, rows, high:rows.reduce((n,r) => n+r.high,0)}))
+      .filter(p => p.rows.length > 1)
+      .sort((a,b) => b.rows.length-a.rows.length || b.high-a.high || a.i-b.i);
+    if (recurring.length) {
+      const sample = recurring.slice(0, 2).map(p => (p.i+1) + '#（' +
+        p.rows.map(r => r.m + ' 月超标' + r.high + '/共' + r.n + '点').join('、') + '）');
+      facts.push('跨月重复出现超标的固定点位包括 ' + sample.join('、') + '。');
+    }
+    return facts.join('\n');
+  }
+
+
+  const factoryProblems = {
+    '海南': ['海南 RT08 未见固定位置集中超标', '11 月前五粒、中段、最后五粒的超标率分别为 2.17%、1.77%、2.17%。', '头尾各测 230 点，各有 5 点超标；中段 734 点中有 13 点超标。'],
+    '如东': ['如东 RD4-RT03 的超标点主要在横幅中段', '11 月该线 15 个超标点中有 14 个在中段。', '11 月四个有检测记录的周都出现了中段超标。'],
+    '遂宁': ['遂宁 RT01 通道 3 出现单幅集中超标', '11 月 16 日，通道 3 的一幅横幅测了 25 点，其中 10 点超标。', '同日、同线、同 SKU，通道 2 的一幅横幅测了 25 点，全部达标。'],
+    '孝感': ['孝感 RT14 的超标点主要在横幅两端', '11 月 RT14 的 40 个超标点中有 35 个在两端，36 个出现在 11 月 2–8 日。', '全厂前五粒和最后五粒超标率分别为 7.00%、6.67%，中段为 1.10%。'],
+    '金钰': ['金钰 RT04 尾部偏高，RT05 超标点较分散', 'RT04 三个月的尾部超标率均高于各月中段。', '11 月金钰共检出 169 个超标点，为七厂最多。RT05 的超标点分布在头、中、尾。'],
+    '南宁': ['南宁 RT05 的超标主要在 11 月下旬增加', '11 月下旬全幅超标率升至 10.55%，前五粒、中段和最后五粒均有超标。', '同一 SKU 在下旬也出现超标率上升。'],
+    '新民': ['新民 RT10 的超标点几乎都在横幅末端', '11 月共测 64 幅，发现 151 个超标点，其中 150 个在每幅最后五粒。尾部超标率在 9、10、11 月分别为 52.40%、42.07%、46.88%。', '通道 2 尾部有 98/160 点超标（61.25%），通道 1 为 52/160 点（32.50%）。']
+  };
+  const lineProblems = {
+    '孝感 RT13': ['孝感 RT13 的超标更多出现在横幅两端', '11 月 63 个超标点中，有 47 个在两端，其中最后五粒有 27 个。',''],
+    '孝感 RT14': ['孝感 RT14 两端偏高，异常集中在 11 月上旬', '11 月 40 个超标点中，35 个在两端，36 个出现在 11 月 2–8 日。', '通道 2 的前五粒共测 45 点，有 9 点超标。']
+  };
+  function renderMeetingBrief(name, lineKey, source) {
+    const box = $('meeting-brief');
+    const factory = factoryProblems[name];
+    box.hidden = !factory;
+    if (!factory) return;
+    const heading = name + ' ' + display(lineKey);
+    let content = factory;
+    if (lineKey && name !== '新民') {
+      content = lineProblems[heading];
+      if (!content) {
+        const recent = source[11]?.pos;
+        if (!recent) content = [heading + '｜横幅问题点', '11 月无实测记录。', ''];
+        else {
+          const highest = Math.max(...recent.zones.map(([n, , high]) => n ? high / n : 0));
+          const places = recent.zones.flatMap(([n, , high], i) =>
+            n && high / n === highest ? [zoneNames[i] + '超标 ' + high + ' 点，共测 ' + n + ' 点'] : []);
+          content = [heading + '｜横幅问题点', highest
+            ? '11 月超标率最高的横幅区域：' + places.join('；') + '。'
+            : '11 月已测点位均达标。', ''];
+        }
+      }
+    }
+    $('meeting-brief-title').textContent = content[0];
+    $('meeting-brief-finding').textContent = content[1];
+    $('meeting-brief-evidence').textContent = content[2];
+  }
+  function renderProfile() {
+    const name = factory.value;
+    const lineName = line.value ? ' · ' + display(line.value) : '';
+    $('profile-title').textContent = name + lineName + '｜三个月横幅点位对照';
+    const source = selected();
+    $('profile-note').textContent = line.value ? describeLine(source) : periodNotes[name];
+    renderMeetingBrief(name, line.value, source);
+    $('profile-zones').innerHTML = months.map(m => {
+      const p = source[m]?.pos;
+      return '<tr><th scope="row">' + m + ' 月</th>' + (p ? p.zones.map(zoneCell).join('') : '<td colspan="3">无实测记录</td>') + '</tr>';
+    }).join('');
+    $('heat-head').innerHTML = '<tr><th scope="col">月份</th>' +
+      Array.from({length:36}, (_, i) => '<th scope="col">' + (i + 1) + '#</th>').join('') + '</tr>';
+    $('heat-body').innerHTML = months.map(m => {
+      const p = source[m]?.pos;
+      return '<tr><th scope="row">' + m + ' 月</th>' + (p ? p.pos.map(([n, mean, high], i) => {
+        if (!n) return '<td class="heat-empty" aria-label="无实测"></td>';
+        const value = 100 * high / n;
+        const label = m + ' 月 ' + (i + 1) + '#，' + high + ' / ' + n + ' 点超标，平均 D ' + mean.toFixed(2) + ' mm';
+        return '<td class="heat-' + risk(value) + '"><button type="button" data-detail="' + label +
+          '" aria-label="' + label + '" aria-pressed="false">' + value.toFixed(0) + '%</button></td>';
+      }).join('') : '<td colspan="36">无实测记录</td>') + '</tr>';
+    }).join('');
+    $('heat-detail').textContent = '百分比为该点位的超标率，格内取整数显示。不同点位的实测点数可能不同。';
+  }
+  $('heat-body').addEventListener('click', e => {
+    const hit = e.target.closest('button[data-detail]');
+    if (!hit) return;
+    for (const b of $('heat-body').querySelectorAll('[aria-pressed=true]')) b.setAttribute('aria-pressed', 'false');
+    hit.setAttribute('aria-pressed', 'true');
+    $('heat-detail').textContent = hit.dataset.detail + '。';
+  });
+  $('cross-rows').addEventListener('click', e => {
+    const hit = e.target.closest('button[data-plant]');
+    if (!hit) return;
+    const choice = hit.dataset.plant;
+    factory.value = choice;
+    factory.dispatchEvent(new Event('change'));
+    $('cross-rows').querySelector('[data-plant="' + choice + '"]').focus();
+  });
+  crossMonth.addEventListener('change', renderCross);
+  factory.addEventListener('change', () => { renderCross(); renderProfile(); });
+  line.addEventListener('change', renderProfile);
+  renderCross();
+  renderProfile();
+
+})({"series":{"整体":{"9":{"dist":{"n":12058,"mean":3.131116271355117,"sd":2.1791489384128835,"p90":6.0,"p95":7.0,"skew":0.85,"hist":[956,2186,2294,1881,1655,1679,538,354,215,169,93,20,10,6,2],"tails":[10651,1369,38]},"pos":{"pos":[[442,3.1990950226244346,49],[442,3.178733031674208,47],[442,3.2036199095022626,50],[441,3.1723356009070294,37],[442,3.341628959276018,54],[442,3.1176470588235294,43],[442,3.0972850678733033,47],[442,3.1085972850678734,53],[442,2.9592760180995477,48],[442,2.9502262443438916,50],[442,2.995475113122172,43],[442,2.9547511312217196,44],[442,2.9072398190045248,44],[442,2.9004524886877827,39],[442,2.771493212669683,33],[442,2.8800904977375565,32],[442,2.914027149321267,36],[442,2.9049773755656108,30],[442,2.9705882352941178,40],[442,3.0475113122171944,41],[442,2.9705882352941178,35],[442,3.1990950226244346,51],[442,3.420814479638009,74],[442,3.4434389140271495,84],[442,3.520361990950226,88],[329,4.085106382978723,93],[240,3.8041666666666667,59],[74,3.8378378378378377,17],[50,3.04,5],[49,2.938775510204082,4],[49,3.142857142857143,7],[49,2.857142857142857,5],[49,3.122448979591837,9],[40,2.95,4],[40,3.325,6],[40,3.3,6]],"zones":[[2209,3.2191036668175643,237],[7639,2.9671422961120566,720],[2210,3.6099547511312218,450]],"count":442,"highs":248,"lengths":{"25":113,"28":24,"36":40,"26":89,"29":1,"27":166,"33":9}}},"10":{"dist":{"n":13925,"mean":2.87181328545781,"sd":1.79698903794113,"p90":5.0,"p95":6.0,"skew":0.57,"hist":[1034,2377,3098,2583,2046,1976,385,209,148,44,24,1,0,0,0],"tails":[13114,810,1]},"pos":{"pos":[[510,3.4313725490196076,73],[510,2.950980392156863,41],[510,3.0764705882352943,34],[510,2.823529411764706,31],[510,2.7529411764705882,24],[510,2.7705882352941176,26],[510,2.7666666666666666,17],[510,2.73921568627451,27],[510,2.696078431372549,16],[510,2.6333333333333333,16],[510,2.6882352941176473,20],[510,2.719607843137255,15],[510,2.6058823529411765,24],[510,2.664705882352941,17],[510,2.619607843137255,18],[510,2.696078431372549,23],[508,2.748031496062992,16],[510,2.707843137254902,12],[510,2.772549019607843,18],[510,2.8117647058823527,18],[510,2.7058823529411766,11],[510,2.8862745098039215,31],[510,3.049019607843137,33],[510,3.1921568627450982,45],[510,3.384313725490196,75],[354,3.5875706214689265,62],[291,3.6975945017182132,48],[102,2.9215686274509802,6],[62,2.4516129032258065,1],[62,2.806451612903226,2],[62,2.9838709677419355,1],[62,2.5806451612903225,1],[62,3.1129032258064515,2],[40,2.825,0],[40,2.95,3],[40,2.525,4]],"zones":[[2550,3.0070588235294116,203],[8825,2.717960339943343,312],[2550,3.2690196078431373,296]],"count":510,"highs":271,"lengths":{"33":22,"36":40,"27":189,"28":40,"25":156,"26":63}}},"11":{"dist":{"n":15600,"mean":2.8924358974358975,"sd":1.6261388008829427,"p90":5.0,"p95":5.0,"skew":0.43,"hist":[882,2404,3353,3563,2859,1871,345,167,116,35,5,0,0,0,0],"tails":[14932,668,0]},"pos":{"pos":[[573,3.1396160558464223,49],[573,2.975567190226876,25],[573,2.8027923211169283,15],[573,2.886561954624782,17],[573,2.9232111692844676,24],[573,2.9162303664921465,18],[573,2.856893542757417,20],[573,2.8481675392670156,21],[573,2.6649214659685865,14],[573,2.7329842931937174,10],[573,2.7137870855148343,23],[573,2.7033158813263527,14],[572,2.590909090909091,17],[573,2.5794066317626525,15],[573,2.8150087260034904,20],[573,2.7207678883071553,10],[573,2.6719022687609075,14],[573,2.823734729493892,19],[573,2.74869109947644,9],[573,2.8359511343804535,16],[573,2.8673647469458987,12],[573,3.0034904013961605,12],[573,3.006980802792321,20],[573,3.082024432809773,34],[573,3.2862129144851657,65],[429,3.613053613053613,69],[322,3.6832298136645965,52],[122,3.959016393442623,25],[73,3.0684931506849313,6],[63,2.5555555555555554,0],[63,2.4444444444444446,1],[63,2.5555555555555554,0],[63,2.7777777777777777,0],[26,2.5384615384615383,0],[26,3.3076923076923075,0],[26,3.1923076923076925,2]],"zones":[[2865,2.945549738219895,130],[9870,2.7736575481256334,266],[2865,3.248516579406632,272]],"count":573,"highs":314,"lengths":{"25":144,"27":200,"26":107,"29":10,"28":49,"36":26,"33":37}}}},"南宁":{"9":{"dist":{"n":1537,"mean":3.175666883539362,"sd":2.290055151498737,"p90":6.0,"p95":8.0,"skew":0.8,"hist":[121,316,266,231,190,190,87,48,40,28,20,0,0,0,0],"tails":[1314,223,0]},"pos":{"pos":[[58,3.103448275862069,7],[58,3.4655172413793105,9],[58,3.4310344827586206,11],[57,3.2982456140350878,6],[58,3.6206896551724137,12],[58,3.0517241379310347,7],[58,2.8620689655172415,8],[58,3.103448275862069,9],[58,3.2413793103448274,12],[58,2.9655172413793105,9],[58,3.1724137931034484,8],[58,3.413793103448276,11],[58,3.1551724137931036,7],[58,2.706896551724138,8],[58,3.0517241379310347,7],[58,2.793103448275862,5],[58,2.9482758620689653,7],[58,3.2413793103448274,6],[58,3.1551724137931036,8],[58,3.1724137931034484,8],[58,2.913793103448276,6],[58,3.103448275862069,9],[58,3.5,12],[58,3.3793103448275863,7],[58,3.310344827586207,11],[44,3.3863636363636362,6],[44,3.272727272727273,7],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[289,3.384083044982699,45],[958,3.0177453027139873,125],[290,3.489655172413793,53]],"count":58,"highs":32,"lengths":{"25":14,"27":44}}},"10":{"dist":{"n":1389,"mean":2.5939524838012957,"sd":1.7228797867063375,"p90":5.0,"p95":5.0,"skew":0.49,"hist":[116,338,290,228,176,174,47,17,2,0,1,0,0,0,0],"tails":[1322,67,0]},"pos":{"pos":[[53,2.811320754716981,4],[53,2.7547169811320753,1],[53,2.981132075471698,2],[53,2.207547169811321,0],[53,2.547169811320755,1],[53,2.9056603773584904,4],[53,2.69811320754717,3],[53,2.7547169811320753,3],[53,2.169811320754717,2],[53,2,1],[53,2.490566037735849,1],[53,2.9622641509433962,3],[53,2.2830188679245285,3],[53,2.943396226415094,4],[53,2.188679245283019,1],[53,2.3207547169811322,4],[53,2.3773584905660377,1],[53,2.792452830188679,6],[53,2.3962264150943398,1],[53,2.3207547169811322,4],[53,2.4339622641509435,0],[53,2.490566037735849,1],[53,2.8867924528301887,4],[53,3.1132075471698113,4],[53,3.1132075471698113,5],[32,2.46875,3],[32,2.5625,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[265,2.660377358490566,8],[859,2.4912689173457507,41],[265,2.860377358490566,18]],"count":53,"highs":24,"lengths":{"25":21,"27":32}}},"11":{"dist":{"n":2286,"mean":2.8814523184601923,"sd":1.727356136008108,"p90":5.0,"p95":6.0,"skew":0.21,"hist":[148,448,463,366,361,353,124,22,1,0,0,0,0,0,0],"tails":[2139,147,0]},"pos":{"pos":[[86,3.372093023255814,12],[86,3.2674418604651163,11],[86,2.558139534883721,5],[86,2.802325581395349,3],[86,2.9186046511627906,7],[86,2.8372093023255816,5],[86,2.686046511627907,3],[86,2.953488372093023,6],[86,2.7674418604651163,4],[86,2.8488372093023258,4],[86,2.9069767441860463,10],[86,2.872093023255814,5],[86,2.63953488372093,4],[86,2.744186046511628,4],[86,2.9186046511627906,9],[86,3.046511627906977,3],[86,2.9651162790697674,7],[86,3,7],[86,2.7209302325581395,3],[86,2.86046511627907,3],[86,2.6627906976744184,1],[86,2.953488372093023,5],[86,2.872093023255814,5],[86,2.755813953488372,3],[86,2.8488372093023258,9],[64,3.046875,6],[64,2.890625,1],[4,4,0],[4,4.5,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[430,2.983720930232558,38],[1426,2.8485273492286116,83],[430,2.8883720930232557,26]],"count":86,"highs":42,"lengths":{"27":60,"25":22,"29":4}}}},"如东":{"9":{"dist":{"n":1737,"mean":2.945308002302821,"sd":2.3518637815790893,"p90":6.0,"p95":7.2,"skew":1.26,"hist":[186,363,329,261,210,212,50,39,17,37,12,8,8,4,1],"tails":[1561,155,21]},"pos":{"pos":[[49,3.5306122448979593,9],[49,3.163265306122449,5],[49,2.8979591836734695,5],[49,2.9183673469387754,5],[49,3.183673469387755,5],[49,3.0816326530612246,3],[49,2.8979591836734695,4],[49,3.020408163265306,5],[49,2.9591836734693877,6],[49,2.5714285714285716,3],[49,2.7755102040816326,3],[49,2.836734693877551,5],[49,2.7755102040816326,4],[49,2.5306122448979593,3],[49,2.673469387755102,3],[49,2.7755102040816326,4],[49,3,5],[49,2.7755102040816326,5],[49,3,5],[49,3.020408163265306,4],[49,2.795918367346939,4],[49,2.816326530612245,4],[49,2.795918367346939,3],[49,2.510204081632653,4],[49,2.673469387755102,4],[49,3.183673469387755,9],[49,3.163265306122449,6],[49,3.142857142857143,5],[49,3.061224489795918,5],[49,2.938775510204082,4],[49,3.142857142857143,7],[49,2.857142857142857,5],[49,3.122448979591837,9],[40,2.95,4],[40,3.325,6],[40,3.3,6]],"zones":[[245,3.1387755102040815,29],[1247,2.8861267040898158,115],[245,3.053061224489796,32]],"count":49,"highs":22,"lengths":{"36":40,"33":9}}},"10":{"dist":{"n":2165,"mean":2.7404157043879906,"sd":1.6393140042582042,"p90":5.0,"p95":5.0,"skew":0.23,"hist":[186,370,421,509,298,314,45,16,5,0,1,0,0,0,0],"tails":[2098,67,0]},"pos":{"pos":[[62,2.693548387096774,4],[62,2.6774193548387095,5],[62,2.6774193548387095,1],[62,2.8225806451612905,2],[62,2.806451612903226,4],[62,2.7580645161290325,4],[62,2.7096774193548385,2],[62,3.032258064516129,3],[62,2.8548387096774195,2],[62,2.8225806451612905,2],[62,2.967741935483871,3],[62,2.596774193548387,2],[62,2.629032258064516,2],[62,2.629032258064516,2],[62,2.5,0],[62,2.629032258064516,2],[61,2.80327868852459,2],[62,2.661290322580645,0],[62,2.7419354838709675,3],[62,2.7580645161290325,2],[62,2.5483870967741935,1],[62,2.7096774193548385,1],[62,2.8548387096774195,1],[62,2.8225806451612905,0],[62,2.7903225806451615,1],[62,2.7903225806451615,1],[62,2.725806451612903,0],[62,2.435483870967742,1],[62,2.4516129032258065,1],[62,2.806451612903226,2],[62,2.9838709677419355,1],[62,2.5806451612903225,1],[62,3.1129032258064515,2],[40,2.825,0],[40,2.95,3],[40,2.525,4]],"zones":[[310,2.735483870967742,16],[1545,2.7236245954692557,40],[310,2.829032258064516,11]],"count":62,"highs":28,"lengths":{"33":22,"36":40}}},"11":{"dist":{"n":2157,"mean":2.7719054242002783,"sd":1.4404864263537123,"p90":5.0,"p95":5.0,"skew":0.27,"hist":[93,355,462,648,308,241,35,13,1,0,1,0,0,0,0],"tails":[2107,50,0]},"pos":{"pos":[[63,2.253968253968254,0],[63,2.2698412698412698,0],[63,2.619047619047619,0],[63,3.0317460317460316,3],[63,2.9047619047619047,2],[63,2.9047619047619047,3],[63,2.746031746031746,2],[63,2.8253968253968256,1],[63,3.0317460317460316,4],[63,2.6666666666666665,1],[63,2.9365079365079363,4],[63,2.9523809523809526,1],[63,2.8095238095238093,3],[63,3.0476190476190474,4],[63,2.9206349206349205,1],[63,2.6666666666666665,2],[63,2.6507936507936507,2],[63,3.126984126984127,5],[63,2.761904761904762,1],[63,2.8253968253968256,1],[63,2.7777777777777777,0],[63,2.8095238095238093,2],[63,2.7936507936507935,2],[63,2.761904761904762,0],[63,2.9206349206349205,1],[63,2.5396825396825395,0],[63,2.7777777777777777,1],[63,2.7936507936507935,0],[63,2.7142857142857144,1],[63,2.5555555555555554,0],[63,2.4444444444444446,1],[63,2.5555555555555554,0],[63,2.7777777777777777,0],[26,2.5384615384615383,0],[26,3.3076923076923075,0],[26,3.1923076923076925,2]],"zones":[[315,2.615873015873016,5],[1527,2.828421741977734,42],[315,2.653968253968254,3]],"count":63,"highs":34,"lengths":{"36":26,"33":37}}}},"孝感":{"9":{"dist":{"n":2136,"mean":3.103932584269663,"sd":2.2349084982287573,"p90":6.0,"p95":7.0,"skew":0.73,"hist":[211,379,396,325,299,213,135,78,48,37,15,0,0,0,0],"tails":[1823,313,0]},"pos":{"pos":[[84,3.5595238095238093,17],[84,3.380952380952381,15],[84,3.2261904761904763,14],[84,3.2261904761904763,11],[84,3.4047619047619047,15],[84,3.130952380952381,13],[84,3.0357142857142856,12],[84,3.107142857142857,13],[84,3.119047619047619,12],[84,3.4047619047619047,21],[84,3.25,16],[84,2.8333333333333335,9],[84,2.5714285714285716,6],[84,2.4642857142857144,3],[84,2.488095238095238,6],[84,2.619047619047619,3],[84,2.6666666666666665,6],[84,2.5714285714285716,4],[84,2.5595238095238093,6],[84,2.5833333333333335,6],[84,3.0952380952380953,11],[84,3.4404761904761907,15],[84,3.4761904761904763,18],[84,3.4047619047619047,18],[84,3.8095238095238093,23],[18,5.611111111111111,10],[18,6.055555555555555,10],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[420,3.3595238095238096,72],[1296,2.871913580246914,147],[420,3.5642857142857145,94]],"count":84,"highs":46,"lengths":{"27":18,"25":66}}},"10":{"dist":{"n":2803,"mean":2.6792722083481983,"sd":1.8622434495702669,"p90":5.0,"p95":6.0,"skew":0.79,"hist":[302,510,596,569,432,199,68,67,45,9,6,0,0,0,0],"tails":[2608,195,0]},"pos":{"pos":[[108,3.425925925925926,25],[108,3.240740740740741,21],[108,3.25,15],[108,2.8333333333333335,11],[108,2.5,7],[108,2.574074074074074,5],[108,2.6296296296296298,5],[108,2.4814814814814814,5],[108,2.6481481481481484,5],[108,2.509259259259259,2],[108,2.5277777777777777,4],[108,2.462962962962963,3],[108,2.4166666666666665,4],[108,2.5925925925925926,6],[108,2.4074074074074074,4],[108,2.462962962962963,4],[107,2.2710280373831777,1],[108,2.259259259259259,1],[108,2.3055555555555554,1],[108,2.2314814814814814,0],[108,2.490740740740741,3],[108,2.824074074074074,6],[108,2.7222222222222223,6],[108,2.759259259259259,12],[108,3.2777777777777777,19],[52,3.6538461538461537,10],[52,3.519230769230769,10],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[540,3.05,79],[1723,2.4828786999419616,57],[540,2.935185185185185,59]],"count":108,"highs":52,"lengths":{"27":52,"25":56}}},"11":{"dist":{"n":3104,"mean":2.568298969072165,"sd":1.6341949035480567,"p90":5.0,"p95":5.0,"skew":0.6,"hist":[281,614,663,701,504,238,40,30,24,9,0,0,0,0,0],"tails":[3001,103,0]},"pos":{"pos":[[120,3.2083333333333335,17],[120,3.0083333333333333,8],[120,2.825,6],[120,2.7666666666666666,6],[120,2.691666666666667,5],[120,2.658333333333333,3],[120,2.5,3],[120,2.4,2],[120,2.3583333333333334,2],[120,2.433333333333333,0],[120,2.5166666666666666,1],[120,2.558333333333333,3],[120,2.25,2],[120,2.183333333333333,2],[120,2.3833333333333333,1],[120,2.3666666666666667,0],[120,2.2083333333333335,0],[120,2.283333333333333,0],[120,2.3833333333333333,0],[120,2.341666666666667,0],[120,2.441666666666667,1],[120,2.5083333333333333,1],[120,2.558333333333333,3],[120,2.7416666666666667,8],[120,2.908333333333333,9],[52,3.0961538461538463,7],[52,3.7115384615384617,13],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[600,2.9,42],[1904,2.4054621848739495,21],[600,2.7533333333333334,40]],"count":120,"highs":50,"lengths":{"27":52,"25":68}}}},"新民":{"9":{"dist":{"n":1336,"mean":3.4176646706586826,"sd":2.0689722190601922,"p90":6.0,"p95":7.0,"skew":0.49,"hist":[86,174,235,203,234,226,75,58,26,12,4,2,0,1,0],"tails":[1158,175,3]},"pos":{"pos":[[50,2.8,2],[50,3.34,5],[50,3.58,4],[50,3.64,4],[50,3.24,1],[50,3.26,1],[50,2.86,1],[50,2.54,1],[50,2.54,0],[50,2.46,2],[50,2.4,2],[50,2.84,2],[50,2.26,0],[50,3.02,1],[50,2.78,1],[50,2.82,1],[50,2.92,1],[50,3.24,3],[50,3.24,3],[50,3.38,5],[50,3.36,2],[50,3.78,8],[50,4.54,21],[50,5.14,27],[50,5.52,29],[46,5.978260869565218,30],[28,4.785714285714286,13],[12,6.833333333333333,8],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[250,3.32,16],[836,2.8863636363636362,31],[250,5.292,131]],"count":50,"highs":40,"lengths":{"28":12,"26":18,"25":4,"27":16}}},"10":{"dist":{"n":1540,"mean":3.551948051948052,"sd":1.670765466501701,"p90":5.0,"p95":6.05,"skew":0.35,"hist":[30,137,254,340,343,304,55,40,30,7,0,0,0,0,0],"tails":[1408,132,0]},"pos":{"pos":[[58,3.396551724137931,0],[58,3.4482758620689653,0],[58,3.4310344827586206,1],[58,3.413793103448276,1],[58,3.6206896551724137,1],[58,3.293103448275862,1],[58,3.1379310344827585,1],[58,2.913793103448276,0],[58,2.5689655172413794,0],[58,2.5689655172413794,0],[58,2.7241379310344827,0],[58,2.7758620689655173,0],[58,2.7586206896551726,0],[58,2.8793103448275863,0],[58,2.913793103448276,0],[58,3.206896551724138,2],[58,2.9310344827586206,0],[58,3.1551724137931036,0],[58,3.189655172413793,0],[58,3.4310344827586206,0],[58,3.793103448275862,2],[58,4.310344827586207,9],[58,4.637931034482759,13],[58,5.103448275862069,21],[58,5.827586206896552,34],[46,5.630434782608695,26],[34,5.794117647058823,16],[10,5.9,4],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[290,3.462068965517241,3],[960,3.0322916666666666,7],[290,5.362068965517241,122]],"count":58,"highs":53,"lengths":{"25":12,"27":24,"28":10,"26":12}}},"11":{"dist":{"n":1726,"mean":3.1587485515643103,"sd":1.8719901136066728,"p90":5.0,"p95":7.0,"skew":0.71,"hist":[91,227,365,370,316,206,45,49,37,18,2,0,0,0,0],"tails":[1575,151,0]},"pos":{"pos":[[64,3.671875,0],[64,3.609375,0],[64,3.296875,0],[64,3.140625,0],[64,2.921875,0],[64,2.75,0],[64,2.78125,0],[64,2.5625,0],[64,2.421875,0],[64,2.0625,0],[64,1.984375,0],[64,1.75,0],[64,1.640625,0],[64,1.421875,0],[64,1.671875,0],[64,2,0],[64,2.09375,0],[64,2.28125,0],[64,2.765625,0],[64,2.984375,0],[64,3.515625,0],[64,3.921875,1],[64,4.375,6],[64,4.890625,16],[64,5.546875,31],[64,6,42],[34,7.235294117647059,30],[28,7.5,25],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[320,3.328125,0],[1086,2.395948434622468,1],[320,5.578125,150]],"count":64,"highs":63,"lengths":{"26":30,"28":28,"27":6}}}},"海南":{"9":{"dist":{"n":910,"mean":2.924175824175824,"sd":2.0498641423403874,"p90":6.0,"p95":7.0,"skew":0.86,"hist":[89,148,203,157,122,97,45,25,11,3,7,3,0,0,0],"tails":[816,91,3]},"pos":{"pos":[[34,2.823529411764706,0],[34,2.264705882352941,0],[34,2.8529411764705883,2],[34,2.735294117647059,1],[34,2.9411764705882355,3],[34,2.8529411764705883,5],[34,3.2941176470588234,8],[34,3.4705882352941178,5],[34,2.7058823529411766,3],[34,2.8823529411764706,2],[34,3.1176470588235294,3],[34,2.676470588235294,2],[34,2.6470588235294117,3],[34,2.676470588235294,4],[34,2.4411764705882355,1],[34,2.7941176470588234,6],[34,2.823529411764706,3],[34,2.7941176470588234,3],[34,2.911764705882353,5],[34,2.823529411764706,2],[34,2.9411764705882355,4],[34,3.2941176470588234,4],[34,4.0588235294117645,8],[34,3.6176470588235294,6],[34,3.3823529411764706,4],[30,2.8333333333333335,5],[30,2.2,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[170,2.723529411764706,6],[570,2.8912280701754387,63],[170,3.235294117647059,25]],"count":34,"highs":20,"lengths":{"27":30,"25":4}}},"10":{"dist":{"n":844,"mean":2.7535545023696684,"sd":1.8164399770312956,"p90":5.0,"p95":6.0,"skew":0.48,"hist":[74,168,189,135,102,120,34,17,4,0,1,0,0,0,0],"tails":[788,56,0]},"pos":{"pos":[[32,2.71875,2],[32,2.71875,6],[32,2.5625,2],[32,2.03125,0],[32,2.5,3],[32,2.6875,2],[32,2.75,0],[32,2.46875,0],[32,3.15625,2],[32,3.21875,2],[32,2.78125,4],[32,2.59375,1],[32,3.0625,2],[32,2.6875,2],[32,2.71875,3],[32,2.4375,3],[32,2.8125,4],[32,2.75,2],[32,3.09375,1],[32,3,1],[32,2.65625,3],[32,2.625,3],[32,2.90625,3],[32,3.125,1],[32,2.8125,3],[22,2.4545454545454546,0],[22,3,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,2.50625,13],[524,2.782442748091603,32],[160,2.90625,11]],"count":32,"highs":18,"lengths":{"27":22,"25":10}}},"11":{"dist":{"n":1194,"mean":2.4815745393634843,"sd":1.6258214364656882,"p90":5.0,"p95":5.0,"skew":0.55,"hist":[114,267,274,208,178,130,10,7,3,1,2,0,0,0,0],"tails":[1171,23,0]},"pos":{"pos":[[46,2.5217391304347827,0],[46,2.5217391304347827,2],[46,2.4130434782608696,0],[46,2.0217391304347827,0],[46,2.4565217391304346,3],[46,2.391304347826087,1],[46,2.608695652173913,1],[46,2.9130434782608696,2],[46,2.9565217391304346,1],[46,2.6739130434782608,0],[46,2.3043478260869565,0],[46,2.0434782608695654,0],[46,2.282608695652174,0],[46,2.4347826086956523,1],[46,2.652173913043478,0],[46,2.5869565217391304,1],[46,2.260869565217391,0],[46,2.652173913043478,2],[46,2.4130434782608696,0],[46,2.630434782608696,2],[46,2.652173913043478,3],[46,2.717391304347826,1],[46,2.4130434782608696,0],[46,2.260869565217391,2],[46,1.891304347826087,1],[22,2.727272727272727,0],[22,3,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[230,2.3869565217391306,5],[734,2.5395095367847413,13],[230,2.391304347826087,5]],"count":46,"highs":21,"lengths":{"25":24,"27":22}}}},"遂宁":{"9":{"dist":{"n":1332,"mean":2.774774774774775,"sd":2.036902868970915,"p90":5.0,"p95":7.0,"skew":1.24,"hist":[96,312,291,238,178,95,47,26,26,11,6,3,2,1,0],"tails":[1210,116,6]},"pos":{"pos":[[50,2.96,5],[50,2.9,6],[50,2.96,6],[50,3.02,6],[50,2.66,6],[50,2.68,4],[50,2.98,7],[50,3.28,8],[50,2.76,5],[50,2.42,3],[50,2.82,2],[50,3.28,7],[50,3.28,11],[50,3.22,10],[50,2.74,7],[50,2.86,4],[50,2.62,4],[50,2.6,1],[50,2.34,0],[50,2.5,2],[50,2.36,0],[50,2.56,0],[50,2.24,1],[50,2.32,4],[50,2.54,3],[40,2.825,3],[30,3.066666666666667,3],[12,3.8333333333333335,4],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[250,2.9,29],[832,2.7704326923076925,75],[250,2.664,18]],"count":50,"highs":23,"lengths":{"28":12,"27":18,"25":10,"26":10}}},"10":{"dist":{"n":1260,"mean":2.7603174603174603,"sd":1.7551773466708616,"p90":5.0,"p95":5.05,"skew":0.56,"hist":[93,255,271,226,184,168,33,18,8,2,1,1,0,0,0],"tails":[1197,62,1]},"pos":{"pos":[[46,2.5434782608695654,3],[46,3.0652173913043477,5],[46,3.0652173913043477,4],[46,2.891304347826087,7],[46,2.4130434782608696,2],[46,2.4565217391304346,1],[46,2.8043478260869565,2],[46,2.4782608695652173,3],[46,2.4565217391304346,1],[46,2.782608695652174,2],[46,2.847826086956522,0],[46,2.847826086956522,1],[46,2.5434782608695654,4],[46,2.760869565217391,2],[46,2.847826086956522,3],[46,3,2],[46,3.0869565217391304,4],[46,2.8260869565217392,2],[46,2.9782608695652173,2],[46,2.5869565217391304,1],[46,2.5652173913043477,0],[46,2.608695652173913,1],[46,2.869565217391304,3],[46,2.739130434782609,1],[46,3.0217391304347827,2],[42,2.7857142857142856,3],[38,2.5,1],[30,2.933333333333333,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[230,2.7956521739130435,21],[800,2.725,32],[230,2.847826086956522,10]],"count":46,"highs":25,"lengths":{"28":30,"27":8,"26":4,"25":4}}},"11":{"dist":{"n":873,"mean":2.843069873997709,"sd":1.5807767649749394,"p90":5.0,"p95":5.0,"skew":0.01,"hist":[61,142,171,172,182,120,21,4,0,0,0,0,0,0,0],"tails":[848,25,0]},"pos":{"pos":[[32,3.3125,2],[32,3.15625,0],[32,2.875,1],[32,3.09375,1],[32,2.90625,0],[32,3.28125,1],[32,2.40625,1],[32,2.46875,0],[32,2.65625,0],[32,2.5625,1],[32,2.34375,2],[32,2.40625,1],[32,2.625,2],[32,2.3125,1],[32,2.625,0],[32,2.75,2],[32,3.09375,2],[32,2.75,0],[32,2.65625,0],[32,2.90625,2],[32,3.21875,1],[32,3.15625,1],[32,3.125,1],[32,3.03125,1],[32,2.9375,2],[28,2.8214285714285716,0],[24,3.375,0],[21,2.9047619047619047,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,3.06875,4],[553,2.7269439421338157,17],[160,3.01875,4]],"count":32,"highs":14,"lengths":{"28":21,"27":3,"26":4,"25":4}}}},"金钰":{"9":{"dist":{"n":3070,"mean":3.324104234527687,"sd":2.0858228042895015,"p90":5.0,"p95":7.0,"skew":0.69,"hist":[167,494,574,466,422,646,99,80,47,41,29,4,0,0,1],"tails":[2769,296,5]},"pos":{"pos":[[117,3.230769230769231,9],[117,3.213675213675214,7],[117,3.247863247863248,8],[117,3.1709401709401708,4],[117,3.675213675213675,12],[117,3.358974358974359,10],[117,3.4358974358974357,7],[117,3.213675213675214,12],[117,3.0427350427350426,10],[117,3.230769230769231,10],[117,3.111111111111111,9],[117,2.8547008547008548,8],[117,3.2735042735042734,13],[117,3.341880341880342,10],[117,2.982905982905983,8],[117,3.213675213675214,9],[117,3.1880341880341883,10],[117,3.051282051282051,8],[117,3.3333333333333335,13],[117,3.4871794871794872,14],[117,3.0854700854700856,8],[117,3.230769230769231,11],[117,3.4444444444444446,11],[117,3.5982905982905984,18],[117,3.376068376068376,14],[102,4.5588235294117645,30],[41,5.195121951219512,18],[1,2,0],[1,2,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[585,3.3076923076923075,40],[1900,3.2042105263157894,164],[585,3.72991452991453,97]],"count":117,"highs":65,"lengths":{"26":61,"29":1,"27":40,"25":15}}},"10":{"dist":{"n":3924,"mean":2.9745158002038736,"sd":1.841685975518383,"p90":5.0,"p95":6.0,"skew":0.7,"hist":[233,599,1077,576,511,697,103,34,54,26,14,0,0,0,0],"tails":[3693,231,0]},"pos":{"pos":[[151,4.3907284768211925,35],[151,2.748344370860927,3],[151,3.1258278145695364,9],[151,2.9536423841059603,10],[151,2.80794701986755,6],[151,2.781456953642384,9],[151,2.76158940397351,4],[151,2.8675496688741724,13],[151,2.8741721854304636,4],[151,2.7218543046357615,7],[151,2.6754966887417218,8],[151,2.834437086092715,5],[151,2.7086092715231787,9],[151,2.5165562913907285,1],[151,2.7682119205298013,7],[151,2.7880794701986753,6],[151,3.006622516556291,4],[151,2.801324503311258,1],[151,2.9602649006622515,10],[151,3.2119205298013247,10],[151,2.6556291390728477,2],[151,2.7350993377483444,10],[151,2.8940397350993377,3],[151,3.0993377483443707,6],[151,3.0927152317880795,11],[98,4.061224489795919,19],[51,5.568627450980392,19],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[755,3.205298013245033,63],[2414,2.8214581607290805,103],[755,3.233112582781457,65]],"count":151,"highs":71,"lengths":{"25":53,"27":51,"26":47}}},"11":{"dist":{"n":4260,"mean":3.2129107981220657,"sd":1.4661989682775787,"p90":5.0,"p95":5.0,"skew":0.43,"hist":[94,351,955,1098,1010,583,70,42,50,7,0,0,0,0,0],"tails":[4091,169,0]},"pos":{"pos":[[162,3.240740740740741,18],[162,2.9135802469135803,4],[162,2.888888888888889,3],[162,3.067901234567901,4],[162,3.240740740740741,7],[162,3.2962962962962963,5],[162,3.4444444444444446,10],[162,3.302469135802469,10],[162,2.7098765432098766,3],[162,3.234567901234568,4],[162,3.1481481481481484,6],[162,3.246913580246914,4],[161,3.1925465838509317,6],[162,3.154320987654321,3],[162,3.574074074074074,9],[162,3.1481481481481484,2],[162,3.1296296296296298,3],[162,3.2901234567901234,5],[162,3.1358024691358026,5],[162,3.1790123456790123,8],[162,3.0617283950617282,6],[162,3.1604938271604937,1],[162,3.0987654320987654,3],[162,3.1604938271604937,4],[162,3.5123456790123457,12],[136,3.7573529411764706,14],[63,3.8095238095238093,7],[6,3.3333333333333335,0],[6,5.833333333333333,3],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[810,3.0703703703703704,36],[2640,3.1973484848484848,89],[810,3.406172839506173,44]],"count":162,"highs":90,"lengths":{"25":26,"27":57,"26":73,"29":6}}}}},"xinmin":{"1":{"pos":[[32,3.062,0],[32,2.875,0],[32,2.594,0],[32,2.375,0],[32,2.438,0],[32,2.125,0],[32,2.188,0],[32,2.062,0],[32,1.938,0],[32,1.531,0],[32,1.562,0],[32,1.406,0],[32,1.469,0],[32,1.219,0],[32,1.562,0],[32,2,0],[32,2,0],[32,1.844,0],[32,2.438,0],[32,2.625,0],[32,3.188,0],[32,3.594,0],[32,3.812,0],[32,4.375,3],[32,5,10],[32,5.219,15],[17,6.529,13],[14,6.857,11],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,2.669,0],[543,2.053,0],[160,4.956,52]],"count":32,"highs":31,"lengths":{"26":15,"27":3,"28":14}},"2":{"pos":[[32,4.281,0],[32,4.344,0],[32,4,0],[32,3.906,0],[32,3.406,0],[32,3.375,0],[32,3.375,0],[32,3.062,0],[32,2.906,0],[32,2.594,0],[32,2.406,0],[32,2.094,0],[32,1.812,0],[32,1.625,0],[32,1.781,0],[32,2,0],[32,2.188,0],[32,2.719,0],[32,3.094,0],[32,3.344,0],[32,3.844,0],[32,4.25,1],[32,4.938,6],[32,5.406,13],[32,6.094,21],[32,6.781,27],[17,7.941,17],[14,8.143,14],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,3.987,0],[543,2.738,1],[160,6.2,98]],"count":32,"highs":32,"lengths":{"26":15,"27":3,"28":14}}}},{"南宁":{"RT5":{"9":{"dist":{"n":1537,"mean":3.175666883539362,"sd":2.290055151498737,"p90":6.0,"p95":8.0,"skew":0.8,"hist":[121,316,266,231,190,190,87,48,40,28,20,0,0,0,0],"tails":[1314,223,0]},"pos":{"pos":[[58,3.103448275862069,7],[58,3.4655172413793105,9],[58,3.4310344827586206,11],[57,3.2982456140350878,6],[58,3.6206896551724137,12],[58,3.0517241379310347,7],[58,2.8620689655172415,8],[58,3.103448275862069,9],[58,3.2413793103448274,12],[58,2.9655172413793105,9],[58,3.1724137931034484,8],[58,3.413793103448276,11],[58,3.1551724137931036,7],[58,2.706896551724138,8],[58,3.0517241379310347,7],[58,2.793103448275862,5],[58,2.9482758620689653,7],[58,3.2413793103448274,6],[58,3.1551724137931036,8],[58,3.1724137931034484,8],[58,2.913793103448276,6],[58,3.103448275862069,9],[58,3.5,12],[58,3.3793103448275863,7],[58,3.310344827586207,11],[44,3.3863636363636362,6],[44,3.272727272727273,7],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[289,3.384083044982699,45],[958,3.0177453027139873,125],[290,3.489655172413793,53]],"count":58,"highs":32,"lengths":{"25":14,"27":44}}},"10":{"dist":{"n":1389,"mean":2.5939524838012957,"sd":1.7228797867063375,"p90":5.0,"p95":5.0,"skew":0.49,"hist":[116,338,290,228,176,174,47,17,2,0,1,0,0,0,0],"tails":[1322,67,0]},"pos":{"pos":[[53,2.811320754716981,4],[53,2.7547169811320753,1],[53,2.981132075471698,2],[53,2.207547169811321,0],[53,2.547169811320755,1],[53,2.9056603773584904,4],[53,2.69811320754717,3],[53,2.7547169811320753,3],[53,2.169811320754717,2],[53,2,1],[53,2.490566037735849,1],[53,2.9622641509433962,3],[53,2.2830188679245285,3],[53,2.943396226415094,4],[53,2.188679245283019,1],[53,2.3207547169811322,4],[53,2.3773584905660377,1],[53,2.792452830188679,6],[53,2.3962264150943398,1],[53,2.3207547169811322,4],[53,2.4339622641509435,0],[53,2.490566037735849,1],[53,2.8867924528301887,4],[53,3.1132075471698113,4],[53,3.1132075471698113,5],[32,2.46875,3],[32,2.5625,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[265,2.660377358490566,8],[859,2.4912689173457507,41],[265,2.860377358490566,18]],"count":53,"highs":24,"lengths":{"25":21,"27":32}}},"11":{"dist":{"n":2286,"mean":2.8814523184601923,"sd":1.727356136008108,"p90":5.0,"p95":6.0,"skew":0.21,"hist":[148,448,463,366,361,353,124,22,1,0,0,0,0,0,0],"tails":[2139,147,0]},"pos":{"pos":[[86,3.372093023255814,12],[86,3.2674418604651163,11],[86,2.558139534883721,5],[86,2.802325581395349,3],[86,2.9186046511627906,7],[86,2.8372093023255816,5],[86,2.686046511627907,3],[86,2.953488372093023,6],[86,2.7674418604651163,4],[86,2.8488372093023258,4],[86,2.9069767441860463,10],[86,2.872093023255814,5],[86,2.63953488372093,4],[86,2.744186046511628,4],[86,2.9186046511627906,9],[86,3.046511627906977,3],[86,2.9651162790697674,7],[86,3,7],[86,2.7209302325581395,3],[86,2.86046511627907,3],[86,2.6627906976744184,1],[86,2.953488372093023,5],[86,2.872093023255814,5],[86,2.755813953488372,3],[86,2.8488372093023258,9],[64,3.046875,6],[64,2.890625,1],[4,4,0],[4,4.5,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[430,2.983720930232558,38],[1426,2.8485273492286116,83],[430,2.8883720930232557,26]],"count":86,"highs":42,"lengths":{"27":60,"25":22,"29":4}}}}},"如东":{"RD3-RT01":{"9":{"dist":{"n":201,"mean":4.766169154228856,"sd":3.4798710091099014,"p90":10.0,"p95":12.0,"skew":0.8,"hist":[12,21,29,23,24,37,8,2,5,11,10,6,8,4,1],"tails":[146,36,19]},"pos":{"pos":[[6,5.166666666666667,3],[6,6,2],[6,5.5,2],[6,5,2],[6,5,2],[6,6.166666666666667,2],[6,5.833333333333333,2],[6,5.666666666666667,2],[6,4.833333333333333,2],[6,5.166666666666667,2],[6,5.5,2],[6,4.333333333333333,2],[6,5.5,2],[6,5.5,2],[6,5.333333333333333,2],[6,4.833333333333333,2],[6,5.333333333333333,2],[6,4.833333333333333,2],[6,5.333333333333333,3],[6,4.666666666666667,1],[6,3.6666666666666665,1],[6,4,1],[6,4.333333333333333,1],[6,3.6666666666666665,1],[6,4.333333333333333,1],[6,6,4],[6,5.166666666666667,2],[6,4.833333333333333,1],[6,3.8333333333333335,1],[6,2.6666666666666665,0],[6,3.1666666666666665,0],[6,3.5,0],[6,3.3333333333333335,1],[1,2,0],[1,3,0],[1,5,0]],"zones":[[30,5.333333333333333,11],[141,4.98581560283688,42],[30,3.1666666666666665,2]],"count":6,"highs":3,"lengths":{"33":5,"36":1}}},"10":{"dist":{"n":144,"mean":2.826388888888889,"sd":1.7333728405397921,"p90":5.0,"p95":5.0,"skew":0.04,"hist":[18,18,22,34,26,20,3,3,0,0,0,0,0,0,0],"tails":[138,6,0]},"pos":{"pos":[[4,2.5,0],[4,4,1],[4,3,0],[4,3,0],[4,3.5,0],[4,2.5,0],[4,2.25,0],[4,3.5,0],[4,3.75,0],[4,2.25,0],[4,3.5,1],[4,3,1],[4,3,1],[4,2.5,0],[4,1.75,0],[4,2.5,0],[4,2.75,1],[4,2.75,0],[4,2,0],[4,2.5,0],[4,2.25,0],[4,3.25,0],[4,4,0],[4,3.25,0],[4,2.75,0],[4,1.25,0],[4,1.25,0],[4,2.25,0],[4,1,0],[4,1.75,0],[4,3.25,0],[4,4,0],[4,3.75,0],[4,3.5,0],[4,4.25,0],[4,3.5,1]],"zones":[[20,3.2,1],[104,2.5673076923076925,4],[20,3.8,1]],"count":4,"highs":3,"lengths":{"36":4}}},"11":{"dist":{"n":420,"mean":2.7,"sd":1.429452109492771,"p90":5.0,"p95":5.0,"skew":0.23,"hist":[21,74,86,130,59,41,6,3,0,0,0,0,0,0,0],"tails":[411,9,0]},"pos":{"pos":[[12,2.3333333333333335,0],[12,2.3333333333333335,0],[12,2.4166666666666665,0],[12,2.4166666666666665,0],[12,2.4166666666666665,0],[12,2.4166666666666665,0],[12,3.1666666666666665,0],[12,2.6666666666666665,1],[12,2.8333333333333335,2],[12,2.6666666666666665,0],[12,3.1666666666666665,1],[12,3.0833333333333335,1],[12,2.5833333333333335,0],[12,3.5833333333333335,1],[12,2.5833333333333335,0],[12,2.4166666666666665,1],[12,2.4166666666666665,0],[12,3.25,1],[12,2.4166666666666665,0],[12,2.3333333333333335,0],[12,3,0],[12,3.5833333333333335,0],[12,2.5833333333333335,0],[12,2.4166666666666665,0],[12,2.8333333333333335,0],[12,2.4166666666666665,0],[12,2.5833333333333335,0],[12,2.75,0],[12,2.8333333333333335,1],[12,2.5833333333333335,0],[12,2.25,0],[12,2.6666666666666665,0],[12,2.75,0],[8,2.375,0],[8,3,0],[8,3.25,0]],"zones":[[60,2.3833333333333333,0],[300,2.7933333333333334,9],[60,2.55,0]],"count":12,"highs":6,"lengths":{"36":8,"33":4}}}},"RD3-RT02":{"9":{"dist":{"n":828,"mean":3.1642512077294684,"sd":2.205521681730991,"p90":6.0,"p95":7.0,"skew":0.73,"hist":[75,143,138,142,111,120,33,28,11,23,2,2,0,0,0],"tails":[729,97,2]},"pos":{"pos":[[23,4.043478260869565,5],[23,3.4347826086956523,3],[23,3,3],[23,3.0869565217391304,3],[23,3.391304347826087,3],[23,2.869565217391304,1],[23,2.9130434782608696,2],[23,3.1739130434782608,2],[23,2.9565217391304346,3],[23,2.608695652173913,1],[23,2.9565217391304346,1],[23,3.3043478260869565,3],[23,2.782608695652174,2],[23,2.3043478260869565,1],[23,2.347826086956522,1],[23,2.652173913043478,1],[23,3.0434782608695654,1],[23,2.782608695652174,3],[23,3.130434782608696,2],[23,3.347826086956522,3],[23,3.0434782608695654,2],[23,2.782608695652174,2],[23,3.0434782608695654,2],[23,2.608695652173913,2],[23,2.9565217391304346,2],[23,3.652173913043478,4],[23,3.0869565217391304,2],[23,3.1739130434782608,3],[23,3.608695652173913,3],[23,3.5652173913043477,4],[23,3.8260869565217392,6],[23,3.5217391304347827,5],[23,3.869565217391304,7],[23,3.608695652173913,3],[23,3.608695652173913,4],[23,3.8260869565217392,4]],"zones":[[115,3.391304347826087,17],[598,3.020066889632107,59],[115,3.6869565217391305,23]],"count":23,"highs":9,"lengths":{"36":23}}},"10":{"dist":{"n":684,"mean":2.93859649122807,"sd":1.6372049766068648,"p90":5.0,"p95":5.0,"skew":-0.03,"hist":[56,95,106,183,92,133,13,5,1,0,0,0,0,0,0],"tails":[665,19,0]},"pos":{"pos":[[19,2.8947368421052633,3],[19,3.0526315789473686,3],[19,3,0],[19,3.473684210526316,0],[19,3.0526315789473686,1],[19,2.9473684210526314,2],[19,3,0],[19,3.4210526315789473,0],[19,3.1578947368421053,1],[19,2.6842105263157894,0],[19,2.8947368421052633,0],[19,2.526315789473684,0],[19,2.6315789473684212,0],[19,2.8947368421052633,0],[19,2.789473684210526,0],[19,2.473684210526316,1],[19,2.8947368421052633,0],[19,3.1052631578947367,0],[19,2.789473684210526,1],[19,3,1],[19,2.736842105263158,0],[19,3.0526315789473686,0],[19,3,0],[19,3.0526315789473686,0],[19,2.789473684210526,1],[19,3.473684210526316,0],[19,2.6842105263157894,0],[19,2.5789473684210527,0],[19,2.789473684210526,1],[19,3.210526315789474,0],[19,3.263157894736842,0],[19,2.3157894736842106,0],[19,2.9473684210526314,0],[19,3,0],[19,3.1578947368421053,2],[19,3.0526315789473686,2]],"zones":[[95,3.094736842105263,7],[494,2.917004048582996,8],[95,2.8947368421052633,4]],"count":19,"highs":8,"lengths":{"36":19}}},"11":{"dist":{"n":645,"mean":2.772093023255814,"sd":1.4496712668892724,"p90":5.0,"p95":5.0,"skew":0.37,"hist":[30,97,152,185,95,72,10,2,1,0,1,0,0,0,0],"tails":[631,14,0]},"pos":{"pos":[[19,2.5789473684210527,0],[19,2.3157894736842106,0],[19,2.5789473684210527,0],[19,3.0526315789473686,2],[19,2.6842105263157894,0],[19,2.6315789473684212,1],[19,2.6315789473684212,0],[19,3.210526315789474,0],[19,2.9473684210526314,0],[19,2.789473684210526,1],[19,2.5789473684210527,1],[19,2.3157894736842106,0],[19,3.210526315789474,1],[19,3,2],[19,3,0],[19,2.736842105263158,0],[19,2.473684210526316,0],[19,3.1052631578947367,1],[19,3.0526315789473686,0],[19,2.8421052631578947,0],[19,2.6842105263157894,0],[19,2.6315789473684212,1],[19,3,1],[19,2.736842105263158,0],[19,2.789473684210526,0],[19,2.6842105263157894,0],[19,3,1],[19,3.263157894736842,0],[19,2.789473684210526,0],[19,2.3684210526315788,0],[19,2.210526315789474,1],[19,2.3684210526315788,0],[19,2.789473684210526,0],[6,2.5,0],[6,3.6666666666666665,0],[6,3.5,1]],"zones":[[95,2.642105263157895,2],[455,2.8351648351648353,10],[95,2.6,2]],"count":19,"highs":8,"lengths":{"36":6,"33":13}}}},"RD4-RT02":{"9":{"dist":{"n":708,"mean":2.172316384180791,"sd":1.6878501524688694,"p90":5.0,"p95":5.0,"skew":0.91,"hist":[99,199,162,96,75,55,9,9,1,3,0,0,0,0,0],"tails":[686,22,0]},"pos":{"pos":[[20,2.45,1],[20,2,0],[20,2,0],[20,2.1,0],[20,2.4,0],[20,2.4,0],[20,2,0],[20,2.05,1],[20,2.4,1],[20,1.75,0],[20,1.75,0],[20,1.85,0],[20,1.95,0],[20,1.9,0],[20,2.25,0],[20,2.3,1],[20,2.25,2],[20,2.15,0],[20,2.15,0],[20,2.15,0],[20,2.25,1],[20,2.5,1],[20,2.05,0],[20,2.05,1],[20,1.85,1],[20,1.8,1],[20,2.65,2],[20,2.6,1],[20,2.2,1],[20,2.3,0],[20,2.35,1],[20,1.9,0],[20,2.2,1],[16,2.0625,1],[16,2.9375,2],[16,2.4375,2]],"zones":[[100,2.19,1],[508,2.145669291338583,14],[100,2.29,7]],"count":20,"highs":10,"lengths":{"36":16,"33":4}}},"10":{"dist":{"n":743,"mean":2.3405114401076714,"sd":1.5473028700959657,"p90":5.0,"p95":5.0,"skew":0.44,"hist":[81,169,177,150,84,66,12,4,0,0,0,0,0,0,0],"tails":[727,16,0]},"pos":{"pos":[[21,2.6666666666666665,1],[21,2.142857142857143,1],[21,2.1904761904761907,0],[21,2.1904761904761907,0],[21,2.4761904761904763,2],[21,2.142857142857143,0],[21,2.1904761904761907,0],[21,2.238095238095238,0],[21,2.4761904761904763,0],[21,2.7142857142857144,0],[21,2.5714285714285716,0],[21,2.2857142857142856,0],[21,2.619047619047619,0],[21,2.5714285714285716,2],[21,2.0952380952380953,0],[21,2.3333333333333335,0],[20,2.7,1],[21,2.0476190476190474,0],[21,2.3333333333333335,2],[21,2.2857142857142856,1],[21,1.9523809523809523,0],[21,2.0476190476190474,0],[21,2.2857142857142856,0],[21,2.4285714285714284,0],[21,2.238095238095238,0],[21,2.238095238095238,0],[21,2.3333333333333335,0],[21,2.0952380952380953,1],[21,2.0952380952380953,0],[21,2.5238095238095237,1],[21,2.857142857142857,1],[21,2.2857142857142856,0],[21,2.9523809523809526,1],[17,2.4705882352941178,0],[17,2.411764705882353,1],[17,1.7058823529411764,1]],"zones":[[105,2.3333333333333335,4],[533,2.3151969981238274,9],[105,2.4761904761904763,3]],"count":21,"highs":9,"lengths":{"36":17,"33":4}}},"11":{"dist":{"n":432,"mean":2.8981481481481484,"sd":1.4268575600145392,"p90":5.0,"p95":5.0,"skew":0.15,"hist":[14,66,84,136,64,56,10,2,0,0,0,0,0,0,0],"tails":[420,12,0]},"pos":{"pos":[[12,1.9166666666666667,0],[12,2.1666666666666665,0],[12,2.75,0],[12,4.083333333333333,1],[12,3.0833333333333335,1],[12,3.5,1],[12,2.75,1],[12,2.4166666666666665,0],[12,2.9166666666666665,2],[12,2.6666666666666665,0],[12,3.25,1],[12,3.5833333333333335,0],[12,3.1666666666666665,2],[12,3.75,1],[12,3.0833333333333335,0],[12,2.5833333333333335,0],[12,2.4166666666666665,0],[12,3.0833333333333335,0],[12,1.75,0],[12,3.0833333333333335,0],[12,3.3333333333333335,0],[12,2.75,0],[12,3.4166666666666665,1],[12,3,0],[12,3.1666666666666665,0],[12,2.4166666666666665,0],[12,2.8333333333333335,0],[12,2.4166666666666665,0],[12,2.9166666666666665,0],[12,2.75,0],[12,2.5833333333333335,0],[12,2.5,0],[12,3.25,0],[12,2.6666666666666665,0],[12,3.3333333333333335,0],[12,3,1]],"zones":[[60,2.8,2],[312,2.907051282051282,9],[60,2.95,1]],"count":12,"highs":7,"lengths":{"36":12}}}},"RD4-RT03":{"10":{"dist":{"n":594,"mean":2.991582491582492,"sd":1.635546795611858,"p90":5.0,"p95":5.0,"skew":0.31,"hist":[31,88,116,142,96,95,17,4,4,0,1,0,0,0,0],"tails":[568,26,0]},"pos":{"pos":[[18,2.5555555555555554,0],[18,2.611111111111111,0],[18,2.8333333333333335,1],[18,2.8333333333333335,2],[18,2.7777777777777777,1],[18,3.3333333333333335,2],[18,3.111111111111111,2],[18,3.4444444444444446,3],[18,2.7777777777777777,1],[18,3.2222222222222223,2],[18,3.388888888888889,2],[18,2.9444444444444446,1],[18,2.5555555555555554,1],[18,2.4444444444444446,0],[18,2.8333333333333335,0],[18,3.1666666666666665,1],[18,2.8333333333333335,0],[18,2.888888888888889,0],[18,3.3333333333333335,0],[18,3.111111111111111,0],[18,3.111111111111111,1],[18,3,1],[18,3.111111111111111,1],[18,2.9444444444444446,0],[18,3.4444444444444446,0],[18,3.0555555555555554,1],[18,3.5555555555555554,0],[18,2.7222222222222223,0],[18,2.8333333333333335,0],[18,2.9444444444444446,1],[18,2.7777777777777777,0],[18,2.888888888888889,1],[18,3.3333333333333335,1],[0,null,0],[0,null,0],[0,null,0]],"zones":[[90,2.7222222222222223,4],[414,3.0579710144927534,19],[90,2.9555555555555557,3]],"count":18,"highs":8,"lengths":{"33":18}}},"11":{"dist":{"n":660,"mean":2.734848484848485,"sd":1.4421146535601308,"p90":5.0,"p95":5.0,"skew":0.28,"hist":[28,118,140,197,90,72,9,6,0,0,0,0,0,0,0],"tails":[645,15,0]},"pos":{"pos":[[20,2.1,0],[20,2.25,0],[20,2.7,0],[20,2.75,0],[20,3.3,1],[20,3.1,1],[20,2.6,1],[20,2.8,0],[20,3.3,0],[20,2.55,0],[20,2.95,1],[20,3.1,0],[20,2.35,0],[20,2.35,0],[20,2.95,1],[20,2.8,1],[20,3.1,2],[20,3.1,3],[20,3.3,1],[20,2.95,1],[20,2.4,0],[20,2.55,1],[20,2.35,0],[20,2.85,0],[20,2.95,1],[20,2.55,0],[20,2.65,0],[20,2.6,0],[20,2.45,0],[20,2.6,0],[20,2.7,0],[20,2.7,0],[20,2.5,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[100,2.62,1],[460,2.791304347826087,14],[100,2.59,0]],"count":20,"highs":13,"lengths":{"33":20}}}}},"孝感":{"RT13":{"9":{"dist":{"n":1439,"mean":3.2022237665045172,"sd":2.328503156968728,"p90":7.0,"p95":8.0,"skew":0.73,"hist":[142,246,265,212,197,143,89,60,41,29,15,0,0,0,0],"tails":[1205,234,0]},"pos":{"pos":[[57,3.8947368421052633,15],[57,3.7017543859649122,14],[57,3.508771929824561,11],[57,3.473684210526316,9],[57,3.789473684210526,13],[57,3.4210526315789473,12],[57,3.087719298245614,6],[57,3.1578947368421053,11],[57,3.2280701754385963,9],[57,3.473684210526316,14],[57,3.245614035087719,12],[57,2.9298245614035086,9],[57,2.456140350877193,3],[57,2.3157894736842106,2],[57,2.473684210526316,5],[57,2.6842105263157894,3],[57,2.789473684210526,5],[57,2.7719298245614037,4],[57,2.6315789473684212,3],[57,2.754385964912281,3],[57,3.2280701754385963,7],[57,3.210526315789474,9],[57,3.2982456140350878,13],[57,3.43859649122807,14],[57,3.789473684210526,16],[7,8.142857142857142,6],[7,8.857142857142858,6],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[285,3.6736842105263157,62],[869,2.9298043728423475,108],[285,3.56140350877193,64]],"count":57,"highs":29,"lengths":{"27":7,"25":50}}},"10":{"dist":{"n":1771,"mean":2.6900056465273856,"sd":1.8636183786627036,"p90":5.0,"p95":6.0,"skew":0.78,"hist":[198,303,376,374,267,130,43,44,25,7,4,0,0,0,0],"tails":[1648,123,0]},"pos":{"pos":[[68,3.3970588235294117,15],[68,3.25,14],[68,3.3676470588235294,11],[68,3,8],[68,2.661764705882353,6],[68,2.6176470588235294,3],[68,2.661764705882353,2],[68,2.5294117647058822,4],[68,2.6470588235294117,3],[68,2.5441176470588234,1],[68,2.5294117647058822,2],[68,2.3823529411764706,1],[68,2.3970588235294117,2],[68,2.6911764705882355,5],[68,2.4411764705882355,2],[68,2.573529411764706,3],[67,2.283582089552239,0],[68,2.323529411764706,0],[68,2.1323529411764706,0],[68,2.1911764705882355,0],[68,2.5294117647058822,0],[68,2.7794117647058822,4],[68,2.588235294117647,5],[68,2.6323529411764706,7],[68,3.1911764705882355,11],[36,3.638888888888889,7],[36,3.4444444444444446,7],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[340,3.135294117647059,54],[1091,2.4885426214482127,30],[340,2.8911764705882352,39]],"count":68,"highs":31,"lengths":{"27":36,"25":32}}},"11":{"dist":{"n":2172,"mean":2.544659300184162,"sd":1.630548050975112,"p90":5.0,"p95":5.0,"skew":0.51,"hist":[213,439,436,485,357,179,26,19,13,5,0,0,0,0,0],"tails":[2109,63,0]},"pos":{"pos":[[84,3.0595238095238093,9],[84,2.7023809523809526,3],[84,2.761904761904762,3],[84,2.6785714285714284,3],[84,2.7023809523809526,2],[84,2.6904761904761907,1],[84,2.4642857142857144,2],[84,2.4285714285714284,1],[84,2.3214285714285716,1],[84,2.4166666666666665,0],[84,2.5,1],[84,2.630952380952381,3],[84,2.357142857142857,2],[84,2.2976190476190474,2],[84,2.4404761904761907,1],[84,2.3095238095238093,0],[84,2.2023809523809526,0],[84,2.2738095238095237,0],[84,2.3333333333333335,0],[84,2.357142857142857,0],[84,2.3095238095238093,1],[84,2.488095238095238,1],[84,2.7023809523809526,3],[84,2.7976190476190474,6],[84,2.880952380952381,6],[36,2.8333333333333335,4],[36,3.4444444444444446,8],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[420,2.780952380952381,20],[1332,2.409159159159159,16],[420,2.738095238095238,27]],"count":84,"highs":37,"lengths":{"27":36,"25":48}}}},"RT14":{"9":{"dist":{"n":697,"mean":2.9010043041606886,"sd":2.0129314002409933,"p90":6.0,"p95":6.0,"skew":0.61,"hist":[69,133,131,113,102,70,46,18,7,8,0,0,0,0,0],"tails":[618,79,0]},"pos":{"pos":[[27,2.8518518518518516,2],[27,2.7037037037037037,1],[27,2.6296296296296298,3],[27,2.7037037037037037,2],[27,2.5925925925925926,2],[27,2.5185185185185186,1],[27,2.925925925925926,6],[27,3,2],[27,2.888888888888889,3],[27,3.259259259259259,7],[27,3.259259259259259,4],[27,2.6296296296296298,0],[27,2.814814814814815,3],[27,2.7777777777777777,1],[27,2.5185185185185186,1],[27,2.4814814814814814,0],[27,2.4074074074074074,1],[27,2.1481481481481484,0],[27,2.4074074074074074,3],[27,2.2222222222222223,3],[27,2.814814814814815,4],[27,3.925925925925926,6],[27,3.8518518518518516,5],[27,3.3333333333333335,4],[27,3.8518518518518516,7],[11,4,4],[11,4.2727272727272725,4],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[135,2.696296296296296,10],[427,2.7540983606557377,39],[135,3.5703703703703704,30]],"count":27,"highs":17,"lengths":{"27":11,"25":16}}},"10":{"dist":{"n":1032,"mean":2.6608527131782944,"sd":1.8597372203336118,"p90":5.0,"p95":6.0,"skew":0.82,"hist":[104,207,220,195,165,69,25,23,20,2,2,0,0,0,0],"tails":[960,72,0]},"pos":{"pos":[[40,3.475,10],[40,3.225,7],[40,3.05,4],[40,2.55,3],[40,2.225,1],[40,2.5,2],[40,2.575,3],[40,2.4,1],[40,2.65,2],[40,2.45,1],[40,2.525,2],[40,2.6,2],[40,2.45,2],[40,2.425,1],[40,2.35,2],[40,2.275,1],[40,2.25,1],[40,2.15,1],[40,2.6,1],[40,2.3,0],[40,2.425,3],[40,2.9,2],[40,2.95,1],[40,2.975,5],[40,3.425,8],[16,3.6875,3],[16,3.6875,3],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[200,2.905,25],[632,2.473101265822785,27],[200,3.01,20]],"count":40,"highs":21,"lengths":{"27":16,"25":24}}},"11":{"dist":{"n":932,"mean":2.6233905579399144,"sd":1.6413415969938845,"p90":5.0,"p95":5.0,"skew":0.82,"hist":[68,175,227,216,147,59,14,11,11,4,0,0,0,0,0],"tails":[892,40,0]},"pos":{"pos":[[36,3.5555555555555554,8],[36,3.7222222222222223,5],[36,2.9722222222222223,3],[36,2.9722222222222223,3],[36,2.6666666666666665,3],[36,2.5833333333333335,2],[36,2.5833333333333335,1],[36,2.3333333333333335,1],[36,2.4444444444444446,1],[36,2.4722222222222223,0],[36,2.5555555555555554,0],[36,2.388888888888889,0],[36,2,0],[36,1.9166666666666667,0],[36,2.25,0],[36,2.5,0],[36,2.2222222222222223,0],[36,2.3055555555555554,0],[36,2.5,0],[36,2.3055555555555554,0],[36,2.75,0],[36,2.5555555555555554,0],[36,2.2222222222222223,0],[36,2.611111111111111,2],[36,2.9722222222222223,3],[16,3.6875,3],[16,4.3125,5],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[180,3.1777777777777776,22],[572,2.3968531468531467,5],[180,2.7888888888888888,13]],"count":36,"highs":13,"lengths":{"27":16,"25":20}}}}},"新民":{"RT10":{"9":{"dist":{"n":1336,"mean":3.4176646706586826,"sd":2.0689722190601922,"p90":6.0,"p95":7.0,"skew":0.49,"hist":[86,174,235,203,234,226,75,58,26,12,4,2,0,1,0],"tails":[1158,175,3]},"pos":{"pos":[[50,2.8,2],[50,3.34,5],[50,3.58,4],[50,3.64,4],[50,3.24,1],[50,3.26,1],[50,2.86,1],[50,2.54,1],[50,2.54,0],[50,2.46,2],[50,2.4,2],[50,2.84,2],[50,2.26,0],[50,3.02,1],[50,2.78,1],[50,2.82,1],[50,2.92,1],[50,3.24,3],[50,3.24,3],[50,3.38,5],[50,3.36,2],[50,3.78,8],[50,4.54,21],[50,5.14,27],[50,5.52,29],[46,5.978260869565218,30],[28,4.785714285714286,13],[12,6.833333333333333,8],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[250,3.32,16],[836,2.8863636363636362,31],[250,5.292,131]],"count":50,"highs":40,"lengths":{"28":12,"26":18,"25":4,"27":16}}},"10":{"dist":{"n":1540,"mean":3.551948051948052,"sd":1.670765466501701,"p90":5.0,"p95":6.05,"skew":0.35,"hist":[30,137,254,340,343,304,55,40,30,7,0,0,0,0,0],"tails":[1408,132,0]},"pos":{"pos":[[58,3.396551724137931,0],[58,3.4482758620689653,0],[58,3.4310344827586206,1],[58,3.413793103448276,1],[58,3.6206896551724137,1],[58,3.293103448275862,1],[58,3.1379310344827585,1],[58,2.913793103448276,0],[58,2.5689655172413794,0],[58,2.5689655172413794,0],[58,2.7241379310344827,0],[58,2.7758620689655173,0],[58,2.7586206896551726,0],[58,2.8793103448275863,0],[58,2.913793103448276,0],[58,3.206896551724138,2],[58,2.9310344827586206,0],[58,3.1551724137931036,0],[58,3.189655172413793,0],[58,3.4310344827586206,0],[58,3.793103448275862,2],[58,4.310344827586207,9],[58,4.637931034482759,13],[58,5.103448275862069,21],[58,5.827586206896552,34],[46,5.630434782608695,26],[34,5.794117647058823,16],[10,5.9,4],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[290,3.462068965517241,3],[960,3.0322916666666666,7],[290,5.362068965517241,122]],"count":58,"highs":53,"lengths":{"25":12,"27":24,"28":10,"26":12}}},"11":{"dist":{"n":1726,"mean":3.1587485515643103,"sd":1.8719901136066728,"p90":5.0,"p95":7.0,"skew":0.71,"hist":[91,227,365,370,316,206,45,49,37,18,2,0,0,0,0],"tails":[1575,151,0]},"pos":{"pos":[[64,3.671875,0],[64,3.609375,0],[64,3.296875,0],[64,3.140625,0],[64,2.921875,0],[64,2.75,0],[64,2.78125,0],[64,2.5625,0],[64,2.421875,0],[64,2.0625,0],[64,1.984375,0],[64,1.75,0],[64,1.640625,0],[64,1.421875,0],[64,1.671875,0],[64,2,0],[64,2.09375,0],[64,2.28125,0],[64,2.765625,0],[64,2.984375,0],[64,3.515625,0],[64,3.921875,1],[64,4.375,6],[64,4.890625,16],[64,5.546875,31],[64,6,42],[34,7.235294117647059,30],[28,7.5,25],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[320,3.328125,0],[1086,2.395948434622468,1],[320,5.578125,150]],"count":64,"highs":63,"lengths":{"26":30,"28":28,"27":6}}}}},"海南":{"RT8":{"9":{"dist":{"n":910,"mean":2.924175824175824,"sd":2.0498641423403874,"p90":6.0,"p95":7.0,"skew":0.86,"hist":[89,148,203,157,122,97,45,25,11,3,7,3,0,0,0],"tails":[816,91,3]},"pos":{"pos":[[34,2.823529411764706,0],[34,2.264705882352941,0],[34,2.8529411764705883,2],[34,2.735294117647059,1],[34,2.9411764705882355,3],[34,2.8529411764705883,5],[34,3.2941176470588234,8],[34,3.4705882352941178,5],[34,2.7058823529411766,3],[34,2.8823529411764706,2],[34,3.1176470588235294,3],[34,2.676470588235294,2],[34,2.6470588235294117,3],[34,2.676470588235294,4],[34,2.4411764705882355,1],[34,2.7941176470588234,6],[34,2.823529411764706,3],[34,2.7941176470588234,3],[34,2.911764705882353,5],[34,2.823529411764706,2],[34,2.9411764705882355,4],[34,3.2941176470588234,4],[34,4.0588235294117645,8],[34,3.6176470588235294,6],[34,3.3823529411764706,4],[30,2.8333333333333335,5],[30,2.2,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[170,2.723529411764706,6],[570,2.8912280701754387,63],[170,3.235294117647059,25]],"count":34,"highs":20,"lengths":{"27":30,"25":4}}},"10":{"dist":{"n":844,"mean":2.7535545023696684,"sd":1.8164399770312956,"p90":5.0,"p95":6.0,"skew":0.48,"hist":[74,168,189,135,102,120,34,17,4,0,1,0,0,0,0],"tails":[788,56,0]},"pos":{"pos":[[32,2.71875,2],[32,2.71875,6],[32,2.5625,2],[32,2.03125,0],[32,2.5,3],[32,2.6875,2],[32,2.75,0],[32,2.46875,0],[32,3.15625,2],[32,3.21875,2],[32,2.78125,4],[32,2.59375,1],[32,3.0625,2],[32,2.6875,2],[32,2.71875,3],[32,2.4375,3],[32,2.8125,4],[32,2.75,2],[32,3.09375,1],[32,3,1],[32,2.65625,3],[32,2.625,3],[32,2.90625,3],[32,3.125,1],[32,2.8125,3],[22,2.4545454545454546,0],[22,3,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,2.50625,13],[524,2.782442748091603,32],[160,2.90625,11]],"count":32,"highs":18,"lengths":{"27":22,"25":10}}},"11":{"dist":{"n":1194,"mean":2.4815745393634843,"sd":1.6258214364656882,"p90":5.0,"p95":5.0,"skew":0.55,"hist":[114,267,274,208,178,130,10,7,3,1,2,0,0,0,0],"tails":[1171,23,0]},"pos":{"pos":[[46,2.5217391304347827,0],[46,2.5217391304347827,2],[46,2.4130434782608696,0],[46,2.0217391304347827,0],[46,2.4565217391304346,3],[46,2.391304347826087,1],[46,2.608695652173913,1],[46,2.9130434782608696,2],[46,2.9565217391304346,1],[46,2.6739130434782608,0],[46,2.3043478260869565,0],[46,2.0434782608695654,0],[46,2.282608695652174,0],[46,2.4347826086956523,1],[46,2.652173913043478,0],[46,2.5869565217391304,1],[46,2.260869565217391,0],[46,2.652173913043478,2],[46,2.4130434782608696,0],[46,2.630434782608696,2],[46,2.652173913043478,3],[46,2.717391304347826,1],[46,2.4130434782608696,0],[46,2.260869565217391,2],[46,1.891304347826087,1],[22,2.727272727272727,0],[22,3,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[230,2.3869565217391306,5],[734,2.5395095367847413,13],[230,2.391304347826087,5]],"count":46,"highs":21,"lengths":{"25":24,"27":22}}}}},"遂宁":{"RT1":{"9":{"dist":{"n":1332,"mean":2.774774774774775,"sd":2.036902868970915,"p90":5.0,"p95":7.0,"skew":1.24,"hist":[96,312,291,238,178,95,47,26,26,11,6,3,2,1,0],"tails":[1210,116,6]},"pos":{"pos":[[50,2.96,5],[50,2.9,6],[50,2.96,6],[50,3.02,6],[50,2.66,6],[50,2.68,4],[50,2.98,7],[50,3.28,8],[50,2.76,5],[50,2.42,3],[50,2.82,2],[50,3.28,7],[50,3.28,11],[50,3.22,10],[50,2.74,7],[50,2.86,4],[50,2.62,4],[50,2.6,1],[50,2.34,0],[50,2.5,2],[50,2.36,0],[50,2.56,0],[50,2.24,1],[50,2.32,4],[50,2.54,3],[40,2.825,3],[30,3.066666666666667,3],[12,3.8333333333333335,4],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[250,2.9,29],[832,2.7704326923076925,75],[250,2.664,18]],"count":50,"highs":23,"lengths":{"28":12,"27":18,"25":10,"26":10}}},"10":{"dist":{"n":1260,"mean":2.7603174603174603,"sd":1.7551773466708616,"p90":5.0,"p95":5.05,"skew":0.56,"hist":[93,255,271,226,184,168,33,18,8,2,1,1,0,0,0],"tails":[1197,62,1]},"pos":{"pos":[[46,2.5434782608695654,3],[46,3.0652173913043477,5],[46,3.0652173913043477,4],[46,2.891304347826087,7],[46,2.4130434782608696,2],[46,2.4565217391304346,1],[46,2.8043478260869565,2],[46,2.4782608695652173,3],[46,2.4565217391304346,1],[46,2.782608695652174,2],[46,2.847826086956522,0],[46,2.847826086956522,1],[46,2.5434782608695654,4],[46,2.760869565217391,2],[46,2.847826086956522,3],[46,3,2],[46,3.0869565217391304,4],[46,2.8260869565217392,2],[46,2.9782608695652173,2],[46,2.5869565217391304,1],[46,2.5652173913043477,0],[46,2.608695652173913,1],[46,2.869565217391304,3],[46,2.739130434782609,1],[46,3.0217391304347827,2],[42,2.7857142857142856,3],[38,2.5,1],[30,2.933333333333333,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[230,2.7956521739130435,21],[800,2.725,32],[230,2.847826086956522,10]],"count":46,"highs":25,"lengths":{"28":30,"27":8,"26":4,"25":4}}},"11":{"dist":{"n":873,"mean":2.843069873997709,"sd":1.5807767649749394,"p90":5.0,"p95":5.0,"skew":0.01,"hist":[61,142,171,172,182,120,21,4,0,0,0,0,0,0,0],"tails":[848,25,0]},"pos":{"pos":[[32,3.3125,2],[32,3.15625,0],[32,2.875,1],[32,3.09375,1],[32,2.90625,0],[32,3.28125,1],[32,2.40625,1],[32,2.46875,0],[32,2.65625,0],[32,2.5625,1],[32,2.34375,2],[32,2.40625,1],[32,2.625,2],[32,2.3125,1],[32,2.625,0],[32,2.75,2],[32,3.09375,2],[32,2.75,0],[32,2.65625,0],[32,2.90625,2],[32,3.21875,1],[32,3.15625,1],[32,3.125,1],[32,3.03125,1],[32,2.9375,2],[28,2.8214285714285716,0],[24,3.375,0],[21,2.9047619047619047,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[160,3.06875,4],[553,2.7269439421338157,17],[160,3.01875,4]],"count":32,"highs":14,"lengths":{"28":21,"27":3,"26":4,"25":4}}}}},"金钰":{"RT2":{"9":{"dist":{"n":396,"mean":3.169191919191919,"sd":2.10678565868763,"p90":5.0,"p95":7.0,"skew":0.7,"hist":[33,61,79,58,49,81,14,7,4,4,6,0,0,0,0],"tails":[361,35,0]},"pos":{"pos":[[15,3.1333333333333333,1],[15,3.7333333333333334,3],[15,2.7333333333333334,0],[15,2.533333333333333,0],[15,3.2666666666666666,0],[15,3.2666666666666666,1],[15,3,1],[15,2.466666666666667,0],[15,3,1],[15,2.8,0],[15,2.8666666666666667,1],[15,2.533333333333333,2],[15,1.8,0],[15,2.8,0],[15,2.8,1],[15,3.466666666666667,1],[15,3.2666666666666666,4],[15,4,3],[15,3.466666666666667,0],[15,2.933333333333333,1],[15,2.533333333333333,1],[15,3.2,2],[15,3.2666666666666666,0],[15,3.533333333333333,2],[15,3.6666666666666665,3],[15,5.466666666666667,5],[6,5.333333333333333,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[75,3.08,4],[246,2.9715447154471546,19],[75,3.9066666666666667,12]],"count":15,"highs":7,"lengths":{"27":6,"26":9}}},"10":{"dist":{"n":594,"mean":2.8501683501683504,"sd":1.8283518102456626,"p90":5.0,"p95":5.0,"skew":0.72,"hist":[43,93,174,82,73,101,6,8,10,3,1,0,0,0,0],"tails":[566,28,0]},"pos":{"pos":[[22,4.090909090909091,5],[22,2.090909090909091,0],[22,3.3636363636363638,0],[22,3.5454545454545454,2],[22,2.6818181818181817,1],[22,1.8636363636363635,0],[22,3.090909090909091,0],[22,2.727272727272727,1],[22,2.4545454545454546,0],[22,3.227272727272727,1],[22,2.3181818181818183,2],[22,2.409090909090909,0],[22,3.5454545454545454,2],[22,2.3636363636363638,0],[22,1.7272727272727273,0],[22,2.227272727272727,1],[22,4.090909090909091,3],[22,2.772727272727273,0],[22,2.409090909090909,1],[22,3.090909090909091,2],[22,1.9545454545454546,0],[22,3.5,1],[22,2.590909090909091,0],[22,2.727272727272727,0],[22,2.227272727272727,0],[22,3.090909090909091,0],[22,4.7727272727272725,6],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[110,3.1545454545454548,8],[374,2.692513368983957,14],[110,3.081818181818182,6]],"count":22,"highs":10,"lengths":{"27":22}}},"11":{"dist":{"n":160,"mean":3.35625,"sd":1.3385947622413588,"p90":5.0,"p95":5.0,"skew":0.3,"hist":[2,9,32,42,46,25,1,1,2,0,0,0,0,0,0],"tails":[156,4,0]},"pos":{"pos":[[6,4.333333333333333,1],[6,3.8333333333333335,1],[6,2.8333333333333335,0],[6,3,0],[6,3.3333333333333335,0],[6,3.3333333333333335,0],[6,3.6666666666666665,0],[6,3.3333333333333335,0],[6,3.5,0],[6,2.8333333333333335,0],[6,3.1666666666666665,0],[6,3.6666666666666665,0],[6,3.5,1],[6,4.166666666666667,0],[6,3.6666666666666665,0],[6,3.1666666666666665,0],[6,3.8333333333333335,0],[6,3.1666666666666665,0],[6,4,0],[6,3.3333333333333335,0],[6,2.8333333333333335,0],[6,2.5,0],[6,2.6666666666666665,1],[6,2.6666666666666665,0],[6,3.3333333333333335,0],[6,3.1666666666666665,0],[4,4,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[30,3.466666666666667,2],[100,3.4,1],[30,3.1,1]],"count":6,"highs":2,"lengths":{"27":4,"26":2}}}},"RT3":{"10":{"dist":{"n":558,"mean":2.9068100358422937,"sd":1.7222735046575843,"p90":5.0,"p95":6.0,"skew":0.58,"hist":[31,81,166,83,76,91,20,3,5,0,2,0,0,0,0],"tails":[528,30,0]},"pos":{"pos":[[22,4.136363636363637,2],[22,2.6363636363636362,0],[22,3.272727272727273,5],[22,3.772727272727273,1],[22,2.272727272727273,1],[22,3.3636363636363638,1],[22,2.272727272727273,0],[22,2.272727272727273,0],[22,2.727272727272727,1],[22,3.227272727272727,3],[22,2.272727272727273,0],[22,3.727272727272727,0],[22,2.8636363636363638,4],[22,2.8636363636363638,1],[22,3.1363636363636362,0],[22,2.227272727272727,0],[22,2.772727272727273,0],[22,2.4545454545454546,0],[22,3.227272727272727,2],[22,3.1818181818181817,2],[22,1.3181818181818181,0],[22,2,0],[22,3.090909090909091,1],[22,3.1363636363636362,2],[22,3.6818181818181817,2],[4,4,0],[4,6,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[110,3.2181818181818183,9],[338,2.8224852071005917,14],[110,2.8545454545454545,7]],"count":22,"highs":6,"lengths":{"25":18,"27":4}}},"11":{"dist":{"n":360,"mean":3.2888888888888888,"sd":1.4433329056538584,"p90":5.0,"p95":5.0,"skew":0.64,"hist":[5,28,72,99,96,48,2,3,5,2,0,0,0,0,0],"tails":[348,12,0]},"pos":{"pos":[[14,3.357142857142857,1],[14,3.2142857142857144,1],[14,3.0714285714285716,0],[14,3.2857142857142856,0],[14,3.357142857142857,0],[14,3.2142857142857144,0],[14,3.0714285714285716,0],[14,2.7857142857142856,0],[14,3.2857142857142856,1],[14,3.2142857142857144,0],[14,2.7857142857142856,0],[14,3.357142857142857,0],[14,3.2857142857142856,1],[14,3.5714285714285716,1],[14,4.071428571428571,1],[14,3,0],[14,2.7142857142857144,0],[14,2.9285714285714284,0],[14,3.2142857142857144,0],[14,2.7142857142857144,0],[14,3.2857142857142856,0],[14,2.7857142857142856,0],[14,3,0],[14,3.357142857142857,1],[14,5.214285714285714,3],[6,5,1],[4,4.5,1],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[70,3.257142857142857,2],[220,3.159090909090909,4],[70,3.7285714285714286,6]],"count":14,"highs":9,"lengths":{"25":8,"27":4,"26":2}}}},"RT4":{"9":{"dist":{"n":1187,"mean":3.395956192080876,"sd":2.0560594461905954,"p90":6.0,"p95":7.0,"skew":0.7,"hist":[41,194,235,179,159,258,33,40,22,11,14,1,0,0,0],"tails":[1066,120,1]},"pos":{"pos":[[45,2.977777777777778,2],[45,3.1777777777777776,0],[45,3.022222222222222,1],[45,2.9555555555555557,1],[45,3.6,5],[45,3.2666666666666666,4],[45,3.3555555555555556,3],[45,3.2444444444444445,5],[45,3.422222222222222,6],[45,3.911111111111111,7],[45,3.8222222222222224,7],[45,3.511111111111111,5],[45,4,8],[45,3.888888888888889,7],[45,2.9555555555555557,2],[45,3.2444444444444445,4],[45,3.022222222222222,1],[45,2.688888888888889,2],[45,3.022222222222222,3],[45,3.6444444444444444,4],[45,3.1555555555555554,2],[45,3.466666666666667,5],[45,3.6,5],[45,3.6222222222222222,7],[45,3.488888888888889,9],[30,2.966666666666667,2],[30,5.166666666666667,14],[1,2,0],[1,2,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[225,3.1466666666666665,9],[737,3.3867028493894167,73],[225,3.6755555555555555,39]],"count":45,"highs":30,"lengths":{"29":1,"27":29,"25":15}}},"10":{"dist":{"n":1393,"mean":2.944005743000718,"sd":1.8476877632107587,"p90":5.0,"p95":6.0,"skew":0.8,"hist":[77,230,385,201,193,220,42,10,17,12,6,0,0,0,0],"tails":[1306,87,0]},"pos":{"pos":[[54,4.314814814814815,12],[54,2.8703703703703702,0],[54,3.0555555555555554,2],[54,2.4814814814814814,4],[54,2.6666666666666665,1],[54,2.5925925925925926,5],[54,2.6481481481481484,1],[54,2.7962962962962963,6],[54,2.759259259259259,1],[54,2.759259259259259,2],[54,2.962962962962963,6],[54,3.111111111111111,5],[54,2.759259259259259,3],[54,2.388888888888889,0],[54,2.8518518518518516,5],[54,2.9074074074074074,1],[54,2.5925925925925926,0],[54,2.7777777777777777,0],[54,3.037037037037037,3],[54,2.9444444444444446,3],[54,2.7962962962962963,0],[54,2.962962962962963,7],[54,2.7777777777777777,1],[54,3.2777777777777777,4],[54,3.2037037037037037,6],[23,3.5652173913043477,3],[20,5.75,6],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[270,3.077777777777778,19],[853,2.7807737397420866,43],[270,3.325925925925926,25]],"count":54,"highs":29,"lengths":{"25":31,"26":3,"27":20}}},"11":{"dist":{"n":1487,"mean":3.2831203765971755,"sd":1.4512491017214109,"p90":5.0,"p95":5.0,"skew":0.52,"hist":[24,108,325,392,372,202,25,15,21,3,0,0,0,0,0],"tails":[1423,64,0]},"pos":{"pos":[[56,3.392857142857143,9],[56,2.8214285714285716,1],[56,2.875,1],[56,3.0357142857142856,2],[56,3.142857142857143,0],[56,3.017857142857143,2],[56,3.1785714285714284,1],[56,3.4642857142857144,3],[56,3.0535714285714284,1],[56,3.357142857142857,2],[56,3.4107142857142856,2],[56,3.4107142857142856,2],[55,3.7636363636363637,3],[56,3.607142857142857,2],[56,3.607142857142857,2],[56,3.0535714285714284,1],[56,3.017857142857143,1],[56,3.142857142857143,1],[56,3.017857142857143,1],[56,3.142857142857143,4],[56,3.2142857142857144,4],[56,3.1964285714285716,1],[56,3.267857142857143,1],[56,3.5,2],[56,3.5714285714285716,6],[38,3.6578947368421053,2],[38,3.710526315789474,4],[6,3.3333333333333335,0],[6,5.833333333333333,3],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[280,3.0535714285714284,13],[927,3.267529665587918,32],[280,3.5642857142857145,19]],"count":56,"highs":37,"lengths":{"27":32,"29":6,"25":18}}}},"RT5":{"9":{"dist":{"n":1487,"mean":3.308002689979825,"sd":2.101162897024256,"p90":5.0,"p95":7.0,"skew":0.7,"hist":[93,239,260,229,214,307,52,33,21,26,9,3,0,0,1],"tails":[1342,141,4]},"pos":{"pos":[[57,3.456140350877193,6],[57,3.1052631578947367,4],[57,3.56140350877193,7],[57,3.508771929824561,3],[57,3.8421052631578947,7],[57,3.456140350877193,5],[57,3.6140350877192984,3],[57,3.3859649122807016,7],[57,2.754385964912281,3],[57,2.807017543859649,3],[57,2.6140350877192984,1],[57,2.4210526315789473,1],[57,3.087719298245614,5],[57,3.0526315789473686,3],[57,3.0526315789473686,5],[57,3.1228070175438596,4],[57,3.2982456140350878,5],[57,3.087719298245614,3],[57,3.543859649122807,10],[57,3.508771929824561,9],[57,3.175438596491228,5],[57,3.0526315789473686,4],[57,3.3684210526315788,6],[57,3.5964912280701755,9],[57,3.210526315789474,2],[57,5.157894736842105,23],[5,5.2,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[285,3.4947368421052634,27],[917,3.119956379498364,72],[285,3.7263157894736842,46]],"count":57,"highs":28,"lengths":{"26":52,"27":5}}},"10":{"dist":{"n":1379,"mean":3.0862944162436547,"sd":1.8816951463983145,"p90":5.0,"p95":6.0,"skew":0.62,"hist":[82,195,352,210,169,285,35,13,22,11,5,0,0,0,0],"tails":[1293,86,0]},"pos":{"pos":[[53,4.69811320754717,16],[53,2.943396226415094,3],[53,3.0377358490566038,2],[53,2.849056603773585,3],[53,3.2264150943396226,3],[53,3.1132075471698113,3],[53,2.943396226415094,3],[53,3.2452830188679247,6],[53,3.2264150943396226,2],[53,2.2641509433962264,1],[53,2.69811320754717,0],[53,2.358490566037736,0],[53,2.2452830188679247,0],[53,2.5660377358490565,0],[53,2.9622641509433962,2],[53,3.1320754716981134,4],[53,3.0754716981132075,1],[53,2.981132075471698,1],[53,3,4],[53,3.547169811320755,3],[53,3.358490566037736,2],[53,2.490566037735849,2],[53,3.056603773584906,1],[53,3.056603773584906,0],[53,3.0943396226415096,3],[49,4.73469387755102,16],[5,8,5],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[265,3.3509433962264152,27],[849,2.918727915194346,32],[265,3.358490566037736,27]],"count":53,"highs":26,"lengths":{"27":5,"26":44,"25":4}}},"11":{"dist":{"n":2253,"mean":3.1442521083000443,"sd":1.4846631329022288,"p90":5.0,"p95":5.0,"skew":0.37,"hist":[63,206,526,565,496,308,42,23,22,2,0,0,0,0,0],"tails":[2164,89,0]},"pos":{"pos":[[86,3.046511627906977,7],[86,2.86046511627907,1],[86,2.872093023255814,2],[86,3.058139534883721,2],[86,3.2790697674418605,7],[86,3.488372093023256,3],[86,3.6627906976744184,9],[86,3.2790697674418605,7],[86,2.3372093023255816,1],[86,3.186046511627907,2],[86,3.0348837209302326,4],[86,3.0930232558139537,2],[86,2.7906976744186047,1],[86,2.7209302325581395,0],[86,3.4651162790697674,6],[86,3.2325581395348837,1],[86,3.2209302325581395,2],[86,3.453488372093023,4],[86,3.13953488372093,4],[86,3.2674418604651163,4],[86,2.941860465116279,2],[86,3.244186046511628,0],[86,3.0348837209302326,1],[86,2.941860465116279,1],[86,3.2093023255813953,3],[86,3.755813953488372,11],[17,3.823529411764706,2],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0],[0,null,0]],"zones":[[430,3.0232558139534884,19],[1393,3.1421392677674085,52],[430,3.272093023255814,18]],"count":86,"highs":42,"lengths":{"26":69,"27":17}}}}}});
+</script>
+<script>
+const resultSwitch = document.querySelector('.month-switch');
+resultSwitch.addEventListener('click', event => {
+  const active = event.target.closest('[data-score-month]');
+  if (!active) return;
+  for (const button of resultSwitch.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button === active));
+  }
+  for (const panel of document.querySelectorAll('[data-score-panel]')) {
+    panel.hidden = panel.dataset.scorePanel !== active.dataset.scoreMonth;
+  }
+});
+</script>
+</body>
+</html>
